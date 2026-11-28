@@ -31,18 +31,19 @@ COMPILING
 
 	Powwow is supported on Linux, macOS, FreeBSD, and Windows using
 	WSL2, where it is built as on Linux, or Cygwin, where ‘#module’ is
-	not available.  It needs a C11 compiler, GnuTLS (unless
+	not available.  It needs a C11 compiler, zlib, GnuTLS (unless
 	configured with ‘--disable-tls’), and ncurses (unless configured
-	with ‘--enable-vt100’).  PCRE2, libgrapheme and zlib are used if
-	available; with zlib, the names of the characters and emoji are
+	with ‘--enable-vt100’).  PCRE2 and libgrapheme are used if
+	available.  zlib decompresses what MUDs send compressed with MCCP,
+	and reads the names of the characters and emoji, which are
 	installed compressed.
 
 	On Debian and Ubuntu, including WSL2, install the packages needed
-	to build powwow, and optionally PCRE2 and zlib, with:
+	to build powwow, and optionally PCRE2, with:
 
 	sudo apt install build-essential autoconf automake pkg-config \
-	    libgnutls28-dev libncurses-dev
-	sudo apt install libpcre2-dev zlib1g-dev
+	    libgnutls28-dev libncurses-dev zlib1g-dev
+	sudo apt install libpcre2-dev
 
 	On FreeBSD, where ncurses and zlib are part of the base system:
 
@@ -52,8 +53,8 @@ COMPILING
 	On Cygwin, install these packages using its setup program:
 
 	setup-x86_64.exe -q -P gcc-core,make,autoconf,automake,pkg-config
-	setup-x86_64.exe -q -P libgnutls-devel,libncurses-devel
-	setup-x86_64.exe -q -P libpcre2-devel,zlib-devel
+	setup-x86_64.exe -q -P libgnutls-devel,libncurses-devel,zlib-devel
+	setup-x86_64.exe -q -P libpcre2-devel
 
 	Powwow is built using GNU autoconf scripts, which detect the system
 	dependencies it needs and set the appropriate flags.  Run:

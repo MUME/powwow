@@ -14,9 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef HAVE_ZLIB
-#  include <zlib.h>
-#endif
+#include <zlib.h>
 
 #include "charset.h"
 #include "defines.h"
@@ -26,40 +24,24 @@ char namesfile[BUFSIZE];
 char emojifile[BUFSIZE];
 
 /*
- * a file of names, read through zlib if powwow has it, as the files may
- * be installed compressed by gzip; zlib reads uncompressed files too
+ * a file of names, read through zlib, as the files are installed
+ * compressed by gzip; zlib reads uncompressed files too
  */
-#ifdef HAVE_ZLIB
 typedef gzFile names_file;
-#else
-typedef FILE *names_file;
-#endif
 
 static names_file names_open(const char *file)
 {
-#ifdef HAVE_ZLIB
     return gzopen(file, "r");
-#else
-    return fopen(file, "r");
-#endif
 }
 
 static char *names_gets(char *line, int size, names_file f)
 {
-#ifdef HAVE_ZLIB
     return gzgets(f, line, size);
-#else
-    return fgets(line, size, f);
-#endif
 }
 
 static void names_close(names_file f)
 {
-#ifdef HAVE_ZLIB
     gzclose(f);
-#else
-    fclose(f);
-#endif
 }
 
 /* an entry of a file of names */

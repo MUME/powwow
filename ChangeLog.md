@@ -148,6 +148,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
   * A file name that Windows does not allow, which Cygwin would turn
     into another, such as `c:` for `C:\`, is an error, for `#capture`,
     `#movie`, `#record`, `#write`, `#file`, `#save` and `#load`.
+* `zlib` is required: `configure` has no `--without-zlib`, and the
+  names of the characters and emoji are always installed compressed.
 
 ### Bug fixes
 

@@ -385,18 +385,16 @@ static void show_help(const char *prog)
 /*
  * set 'path', of BUFSIZE, to the file 'name' of the names of characters
  * or emoji, next to the help file; if it is not there, to the same name
- * ending in .gz, compressed by gzip, as installed if powwow has zlib
+ * ending in .gz, compressed by gzip, as installed
  */
 static void names_file_path(char *path, const char *name)
 {
     strcpy(path, helpfile);
     char *slash = strrchr(path, '/');
     strcpy(slash != NULL ? slash + 1 : path, name);
-#ifdef HAVE_ZLIB
     size_t len = strlen(path);
     if (access(path, R_OK) != 0 && len + sizeof(".gz") <= BUFSIZE)
         strcpy(path + len, ".gz");
-#endif
 }
 
 /*
@@ -1033,9 +1031,6 @@ void printver(int level)
 #endif
 #ifdef HAVE_LIBDL
                  ", modules"
-#endif
-#ifdef HAVE_ZLIB
-                 ", zlib"
 #endif
                  );
 }

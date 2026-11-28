@@ -66,13 +66,6 @@ AC_ARG_WITH([libgrapheme],
     [],
     [with_libgrapheme=check])
 
-AC_ARG_WITH([zlib],
-    AS_HELP_STRING([--without-zlib],
-        [do not use zlib, to read the names of the characters and emoji
-         installed compressed; default: use it if available]),
-    [],
-    [with_zlib=check])
-
 AS_IF([ test "${enable_tls}" != no ],
     [ AC_DEFINE(USE_TLS, 1, [Define to enable TLS using GnuTLS.]) ])
 
@@ -230,17 +223,10 @@ AS_IF([test "x${with_libgrapheme}" != xno], [
             AC_MSG_ERROR([cannot find libgrapheme])
          with_libgrapheme=no]) ])
 
-AS_IF([test "x${with_zlib}" != xno], [
-    have_zlib=no
-    AC_CHECK_HEADER(zlib.h,
-        [AC_SEARCH_LIBS(gzopen, z, [have_zlib=yes])])
-    AS_IF([test "x${have_zlib}" = xyes],
-        [with_zlib=yes
-         AC_DEFINE([HAVE_ZLIB], 1,
-            [Define to 1 to read the files of names compressed by gzip.])],
-        [test "x${with_zlib}" = xcheck || AC_MSG_ERROR([cannot find zlib])
-         with_zlib=no]) ])
-AM_CONDITIONAL([HAVE_ZLIB], [test "x${with_zlib}" = xyes])
+# zlib, to read the names of the characters installed compressed, and to
+# decompress what MUDs send with MCCP
+AC_CHECK_HEADER(zlib.h, [], [AC_MSG_ERROR([cannot find zlib])])
+AC_SEARCH_LIBS(inflate, z, [], [AC_MSG_ERROR([cannot find zlib])])
 
 # Checks for header files.
 if test "x${enable_regex}" = "xno"; then
@@ -334,7 +320,6 @@ enable-vt100:       ${enable_vt100}
 enable-regex:       ${enable_regex} (${enable_regex_using})
 enable-tls:         ${enable_tls}
 with-libgrapheme:   ${with_libgrapheme}
-with-zlib:          ${with_zlib}
 enable-shell:       ${enable_shell}
 
 Host:               ${host}

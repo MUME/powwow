@@ -2,13 +2,9 @@
 # them
 pkgdata_DATA = powwow.md $(srcdir)/release-notes.md powwow.help \
                unicode-license.txt
-if HAVE_ZLIB
 # powwow reads them through zlib
 pkgdata_DATA += unicode-names.txt.gz emoji-names.txt.gz
 CLEANFILES = unicode-names.txt.gz emoji-names.txt.gz
-else
-pkgdata_DATA += unicode-names.txt emoji-names.txt
-endif
 MAINTAINERCLEANFILES = Makefile.in release-notes.md
 EXTRA_DIST = README.follow README.modules \
 		Hacking demo.powwow \
