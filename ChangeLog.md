@@ -104,7 +104,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
   shows its login screen.
 * MCCP2: powwow decompresses what the MUD sends compressed with the MUD
   Client Compression Protocol, also over TLS; `#option compress`, on by
-  default, turns it off.
+  default, turns it off, and `#connect` lists the ratio of compression,
+  such as `MCCP 4.2:1`.
 * Hyperlinks (OSC 8) from the MUD reach the terminal with `#option
   links`, by default `links=auto`, on in terminals that seem to show
   them, or turned on or off for all terminals; and only those to the

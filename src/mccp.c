@@ -78,8 +78,11 @@ static ssize_t mccp_read(connsess *conn, void *buf, size_t count)
 
     m->strm.next_out = buf;
     m->strm.avail_out = count;
+    uInt avail_in = m->strm.avail_in;
     int ret = inflate(&m->strm, Z_SYNC_FLUSH);
     size_t got = count - m->strm.avail_out;
+    conn->mccp_in += avail_in - m->strm.avail_in;
+    conn->mccp_out += got;
     m->more = m->strm.avail_out == 0;
 
     if (ret == Z_STREAM_END) {
@@ -129,6 +132,14 @@ static const struct io_fns mccp_io_fns = {
     .close    = mccp_close,
     .can_read = mccp_can_read
 };
+
+bool mccp_ratio(const connsess *conn, double *ratio)
+{
+    if (conn->mccp == NULL || conn->mccp_in == 0)
+        return false;
+    *ratio = (double)conn->mccp_out / conn->mccp_in;
+    return true;
+}
 
 void mccp_start(connsess *conn, const void *data, size_t len)
 {

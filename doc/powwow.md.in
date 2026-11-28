@@ -1827,7 +1827,10 @@ compile options.
 
 Powwow can have several connections open at once, each with a name:
 `#connect` with a host and port opens `main`, `#connect <id> <host>
-<port>` opens another, and `#connect` alone lists them. What you type
+<port>` opens another, and `#connect` alone lists them, with the host,
+the port and the character set of each, and, while the MUD compresses
+what it sends (see `#option compress`), how much: `MCCP 4.2:1`, the
+bytes of text over the bytes received. What you type
 goes to the default connection, at first `main`; `##<id>` makes `<id>`
 the default, and `##<id> <command>` sends one command to it instead.
 The text from every active connection is shown, and actions and the like

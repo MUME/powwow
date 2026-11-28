@@ -3517,6 +3517,22 @@ wait $server 2>/dev/null
 has '#option compress is now off.'
 has 'uncompressed line'
 
+# #connect lists the ratio of compression while the MUD compresses
+mccp_mud plain raw "$will" wait "$do_compress" raw 'before\r\n' pause 0.3 \
+    start - text 'during\r\n' pause 0.3 finish - raw 'after\r\n'
+run --until 'finished' '#connect shows MCCP and its ratio while compressed' \
+    "#action >b ^before=#connect
+#action >d ^during=#connect
+#action >a ^after={#connect;#print (\"fin\" + \"ished\")}
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+grep '##main' "$tmp/out" | grep -v '^#connect' > "$tmp/rows"
+sed -n 1p "$tmp/rows" | grep -q 'MCCP' && fail 'expected no MCCP before'
+sed -n 2p "$tmp/rows" | grep -Eq '\(127\.0\.0\.1 [0-9]+, utf-8, MCCP [0-9]+\.[0-9]:1\)$' \
+    || fail 'expected MCCP and its ratio'
+sed -n 3p "$tmp/rows" | grep -q '(127' || fail 'expected a third list'
+sed -n 3p "$tmp/rows" | grep -q 'MCCP' && fail 'expected no MCCP after'
+
 # a control string takes no room on screen, so the line is not wrapped
 # before x, and #mark leaves it whole
 title=$(printf '%090d' 0 | tr 0 t)

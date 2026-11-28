@@ -248,6 +248,11 @@ otherwise an <initstr>, which is a single word.  If ‘#host’ has no host
 yet, the first <host> and <port> connected to become it.
 
 The flags, which can go anywhere, are those of ‘#host’; see ‘#help host’.
+
+The list of the open connections shows the host, the port and the
+character set of each, and, while the MUD compresses what it sends
+(see ‘#help option’), how much: ‘MCCP 4.2:1’, the bytes of text over
+the bytes received.
 @keys
 Default editing keys:
 

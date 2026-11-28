@@ -68,6 +68,8 @@ typedef struct connsess {
     struct tls *tls;            /* NULL unless TLS in use */
     struct mccp *mccp;          /* NULL unless decompressing MCCP2 */
     bool mccp_do_sent;          /* sent DO COMPRESS2 */
+    unsigned long long mccp_in, mccp_out; /* bytes compressed and what they
+                                 * inflated to, over all the streams */
     const struct io_fns *fns;
     char *fragment;             /* for SPAWN connections: unprocessed text */
     bool active;                /* display what it sends */

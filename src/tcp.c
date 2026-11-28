@@ -1609,11 +1609,16 @@ void tcp_show(void)
         const connsess *c = &CONN_INDEX(i);
         if (c->id == NULL || c->spawn)
             continue;
-        tty_printf("MUD %sactive %s ##%-*s (%s %d, %s)\n",
+        /* while compressed, how much */
+        char mccp[32] = "";
+        double ratio;
+        if (mccp_ratio(c, &ratio))
+            snprintf(mccp, sizeof mccp, ", MCCP %.1f:1", ratio);
+        tty_printf("MUD %sactive %s ##%-*s (%s %d, %s%s)\n",
                    c->active ? "   " : "non",
                    c == main_connection ? "(default)" : "         ",
                    id_width, c->id, c->host, c->port,
-                   charset_name(c->charset));
+                   charset_name(c->charset), mccp);
     }
     for (int i = 0; i < conn_max_index; ++i) {
         const connsess *c = &CONN_INDEX(i);
@@ -1864,6 +1869,8 @@ void tcp_close(const char *id)
     conn->environ_links = false;
     conn->telnet = false;
     conn->mccp_do_sent = false;
+    conn->mccp_in = 0;
+    conn->mccp_out = 0;
     conn->state = TELNET_NORMAL;
     conn->old_state = TELNET_NORMAL;
     conn->mpi_headlen = 0;
@@ -1984,6 +1991,8 @@ void tcp_spawn(const char *id, char *cmd)
     CONN_INDEX(i).telnet = false;
     CONN_INDEX(i).mccp = NULL;
     CONN_INDEX(i).mccp_do_sent = false;
+    CONN_INDEX(i).mccp_in = 0;
+    CONN_INDEX(i).mccp_out = 0;
     CONN_INDEX(i).state = TELNET_NORMAL;
     CONN_INDEX(i).old_state = TELNET_NORMAL;
     CONN_INDEX(i).mpi_headlen = 0;
