@@ -478,7 +478,7 @@ run '#load sets what a file does not have to their defaults' \
 has '#delim: "normal" ( ;)'
 has '#setvar buffer=0 (default)'
 has '#setvar mem=1048576 (default)'
-has '#option +autoclear -autoprint -compact -debug +echo -exit -history'
+has '#option +autoclear -autoprint -compact +compress -debug +echo -exit'
 lacks '#init =#print init'
 grep -q 192.0.2.1 "$tmp/out" && fail 'expected no #host'
 
@@ -2678,7 +2678,7 @@ grep -aq 'input highlighting is now <ESC>\[33mon' "$tmp/out" \
 run 'Tab lists the words down and then across' '' \
     "#option 		$(printf '\025')
 "
-has 'autoclear      editor=        info           pager=         speedwalk'
+has 'autoprint      editor=        info           pager=         speedwalk'
 has 'debug          history        links          sendsize'
 
 name='powwow-movieplay -a converts lines longer than 4 KB'
@@ -3495,6 +3495,27 @@ if [ -f "$tmp/cert.pem" ]; then
     grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out" \
         && has 'compressed over TLS'
 fi
+
+mccp_mud plain raw "$will" wait '\377\376V' raw 'not compressed\r\n'
+run --until 'not compressed' '#option compress off: DONT COMPRESS2' \
+    "#option -compress
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has 'not compressed'
+grep -q "$(printf "$do_compress")" "$tmp/sent" \
+    && fail "unexpected DO COMPRESS2: $(od -c "$tmp/sent")"
+
+# the MUD ends the stream when asked to stop, and sends the rest as it is
+mccp_mud plain raw "$will" wait "$do_compress" start - \
+    text 'compressed line\r\n' wait '\377\376V' finish - \
+    raw 'uncompressed line\r\n'
+run --until 'uncompressed line' \
+    '#option compress off while compressed: the MUD ends the stream' \
+    "#action >c ^compressed line=#option -compress
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has '#option compress is now off.'
+has 'uncompressed line'
 
 # a control string takes no room on screen, so the line is not wrapped
 # before x, and #mark leaves it whole

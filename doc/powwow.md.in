@@ -321,7 +321,8 @@ the answers it asks for knows the client by then.
 
 When the MUD offers to compress what it sends with the MUD Client
 Compression Protocol (MCCP2, telnet option COMPRESS2), powwow accepts,
-and decompresses what it reads, also over TLS. If the data does not
+unless `#option compress` is off, and decompresses what it reads, also
+over TLS. If the data does not
 decompress, powwow closes the connection, as nothing after it could be
 read.
 
@@ -1542,9 +1543,9 @@ one of those, and a new rule comes before them.
 ```
 
 Currently available option names are
-`autoclear`, `autoprint`, `compact`, `debug`, `echo`, `exit`, `history`,
-`identify`, `info`, `keyecho`, `links`, `reprint`, `save`, `sendsize`,
-`speedwalk`, `words` and `wrap`.
+`autoclear`, `autoprint`, `compact`, `compress`, `debug`, `echo`, `exit`,
+`history`, `identify`, `info`, `keyecho`, `links`, `reprint`, `save`,
+`sendsize`, `speedwalk`, `words` and `wrap`.
 
 | Command | Effect |
 | --- | --- |
@@ -1740,6 +1741,17 @@ default again.
 Usually powwow does not send the window size to the MUD unless asked.
 If you want to send the window size automatically upon connecting,
 you may enable this option.
+
+#### `#option compress`
+
+With `compress` on, the default, powwow lets the MUD compress what it
+sends, with MCCP2 (see "What powwow tells the MUD"). Turned off, powwow
+refuses when the MUD offers, and asks a MUD that compresses already to
+stop; turned on again, it accepts the next time the MUD offers, which
+MUDs do when you connect. Turn it off for a MUD whose compression is
+broken. Compressed text over TLS can reveal something of
+what it says by its length, as compression makes repeated text shorter;
+turn `compress` off if that matters to you.
 
 #### `#option autoclear`
 

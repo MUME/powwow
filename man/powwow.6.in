@@ -156,6 +156,12 @@ URL schemes of
 by default
 .RB \(lq "https http mailto" \(rq.
 .PP
+When the MUD offers to compress what it sends with MCCP2,
+.B powwow
+accepts and decompresses it, unless
+.B "#option compress"
+is off.
+.PP
 Of the control strings from the MUD, only the titles of the window and
 those hyperlinks reach the terminal; the others, such as OSC 52, which
 writes to the clipboard, and the C1 control characters are dropped,

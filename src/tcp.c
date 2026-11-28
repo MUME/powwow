@@ -620,6 +620,21 @@ static void sendopt(connsess *conn, byte what, byte opt)
 }
 
 /*
+ * #option compress turned off: ask the MUDs that may compress to stop;
+ * each ends its stream, and what follows comes uncompressed
+ */
+void tcp_compress_off(void)
+{
+    for (int i = 0; i < conn_max_index; ++i) {
+        connsess *conn = &CONN_INDEX(i);
+        if (conn->id == NULL || !conn->mccp_do_sent)
+            continue;
+        sendopt(conn, DONT, TELOPT_COMPRESS2);
+        conn->mccp_do_sent = false;
+    }
+}
+
+/*
  * connect to remote host
  */
 static int tcp_connect(const char *addr, int port, const char *protocol)
@@ -1086,7 +1101,9 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 break;
             case TELOPT_COMPRESS2:
                 /* MCCP2: the MUD may compress what it sends */
-                if (!conn->mccp_do_sent) {
+                if (!opt_compress)
+                    sendopt(conn, DONT, *s);
+                else if (!conn->mccp_do_sent) {
                     sendopt(conn, DO, *s);
                     conn->mccp_do_sent = true;
                 }

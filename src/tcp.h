@@ -135,6 +135,7 @@ void tcp_togglesnoop(const char *id);
 void tcp_spawn(const char *id, char *cmd);
 int tcp_unIAC(char *buffer, int len);
 void tcp_links_changed(void);
+void tcp_compress_off(void);
 
 #endif /* _TCP_H_ */
 

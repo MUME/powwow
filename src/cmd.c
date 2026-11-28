@@ -3123,6 +3123,8 @@ static const struct {
       .doc = (const char *)u8"‘#print’ lines matched by actions" },
     { .name = "compact", .option = &opt_compact,
       .doc = "remove prompt when receiving new messages from mud" },
+    { .name = "compress", .option = &opt_compress,
+      .doc = "let the mud compress what it sends (MCCP2)" },
     { .name = "debug", .option = &opt_debug,
       .doc = "print commands before executing" },
     { .name = "echo", .option = &opt_echo,
@@ -3926,6 +3928,8 @@ static void cmd_option(char *arg)
             reprint_clear();
         if (varp == &opt_links && mode != MODE_REP)
             tcp_links_changed();
+        if (varp == &opt_compress && mode != MODE_REP && !opt_compress)
+            tcp_compress_off();
 
         /* as above, but always print status if
          * "#option info" alone was typed */

@@ -149,6 +149,8 @@ bool opt_autoprint = false;     /* true: automatically #print lines matched by
 bool opt_reprint = false;       /* true: reprint sent commands when we get a
                                  * prompt */
 bool opt_sendsize = false;      /* true: send term size upon connect */
+bool opt_compress = true;       /* true: let the MUD compress what it sends,
+                                 * with MCCP2 */
 bool opt_links = false;         /* true: show the MUD's hyperlinks; by
                                  * default, if the terminal seems to */
 bool opt_autoclear = true;      /* true: clear input line before executing

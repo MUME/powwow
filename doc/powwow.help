@@ -482,6 +482,10 @@ others, such as OSC 52, which writes to the clipboard, are dropped.
      #option links=auto           show links if the terminal seems to
      #option link-schemes=https   show only the links to https URLs
 
+With ‘compress’ on, the default, powwow lets the MUD compress what it
+sends, with MCCP2; turned off, powwow refuses, and asks a MUD that
+compresses already to stop.
+
 The options ‘editor’, ‘pager’, ‘help-pager’, ‘shell’, ‘link-schemes’,
 ‘links’ and ‘save’ are user-wide settings, the same for all MUDs: ‘#save’
 writes them in the user-wide settings file if powwow was started with

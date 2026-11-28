@@ -143,6 +143,7 @@ extern bool opt_identify;
 extern bool opt_autoprint;
 extern bool opt_reprint;
 extern bool opt_sendsize;
+extern bool opt_compress;
 extern bool opt_autoclear;
 extern bool opt_links;
 
