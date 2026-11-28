@@ -102,6 +102,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
   if it shows the MUD's hyperlinks, as `#option links` says; all of them
   also with INFO, right away, so that MUME knows the client when it
   shows its login screen.
+* MCCP2: powwow decompresses what the MUD sends compressed with the MUD
+  Client Compression Protocol, also over TLS.
 * Hyperlinks (OSC 8) from the MUD reach the terminal with `#option
   links`, by default `links=auto`, on in terminals that seem to show
   them, or turned on or off for all terminals; and only those to the

@@ -66,6 +66,8 @@ typedef struct connsess {
     int fd;
     int port;                   /* port number of remote host */
     struct tls *tls;            /* NULL unless TLS in use */
+    struct mccp *mccp;          /* NULL unless decompressing MCCP2 */
+    bool mccp_do_sent;          /* sent DO COMPRESS2 */
     const struct io_fns *fns;
     char *fragment;             /* for SPAWN connections: unprocessed text */
     bool active;                /* display what it sends */

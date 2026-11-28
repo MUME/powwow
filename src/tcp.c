@@ -50,11 +50,14 @@
 #include "list.h"
 #include "log.h"
 #include "secret.h"
+#include "mccp.h"
 
 #ifdef TELOPTS
 /* the name of the telnet option 'n' */
 static const char *telopt_name(int n)
 {
+    if (n == TELOPT_COMPRESS2)
+        return "COMPRESS2";
     return n >= 0 && n < NTELOPTS ? telopts[n] : "unknown";
 }
 #endif
@@ -1081,6 +1084,13 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 }
                 maybe_send_charset_request(conn);
                 break;
+            case TELOPT_COMPRESS2:
+                /* MCCP2: the MUD may compress what it sends */
+                if (!conn->mccp_do_sent) {
+                    sendopt(conn, DO, *s);
+                    conn->mccp_do_sent = true;
+                }
+                break;
             default:
                 /* don't accept other options */
                 sendopt(conn, DONT, *s);
@@ -1103,6 +1113,14 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 if (conn->cs_flags & CS_SRV_WILL)
                     sendopt(conn, DONT, *s);
                 conn->cs_flags &= ~CS_SRV_WILL;
+                state = old_state;
+                break;
+            }
+            if (*s == TELOPT_COMPRESS2) {
+                /* only acknowledge if it was enabled */
+                if (conn->mccp_do_sent)
+                    sendopt(conn, DONT, *s);
+                conn->mccp_do_sent = false;
                 state = old_state;
                 break;
             }
@@ -1196,6 +1214,23 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 if (conn->subchars < MAX_SUBOPT)
                     conn->subopt[conn->subchars++] = IAC;
                 state = TELNET_GOT_SB;
+            } else if (*s == SE && conn->subchars == 1
+                       && conn->subopt[0] == TELOPT_COMPRESS2) {
+                /*
+                 * MCCP2: the bytes after this SE, and those kept after a
+                 * GA, are compressed; they are read again through the
+                 * layer that decompresses, which main.c sees can read
+                 */
+#ifdef TELOPTS
+                tty_printf("[got SB COMPRESS2]\n");
+#endif
+                if (conn->mccp_do_sent && conn->mccp == NULL) {
+                    keep_rest(conn, s + 1, i - 1);
+                    i = 1;
+                    mccp_start(conn, conn->rest, conn->restlen);
+                    conn->restlen = 0;
+                }
+                state = old_state;
             } else if (*s == SE) {
                 dosubopt(conn, conn->subopt, conn->subchars);
                 state = old_state;
@@ -1811,6 +1846,7 @@ void tcp_close(const char *id)
     conn->new_environ = false;
     conn->environ_links = false;
     conn->telnet = false;
+    conn->mccp_do_sent = false;
     conn->state = TELNET_NORMAL;
     conn->old_state = TELNET_NORMAL;
     conn->mpi_headlen = 0;
@@ -1929,6 +1965,8 @@ void tcp_spawn(const char *id, char *cmd)
     CONN_INDEX(i).new_environ = false;
     CONN_INDEX(i).environ_links = false;
     CONN_INDEX(i).telnet = false;
+    CONN_INDEX(i).mccp = NULL;
+    CONN_INDEX(i).mccp_do_sent = false;
     CONN_INDEX(i).state = TELNET_NORMAL;
     CONN_INDEX(i).old_state = TELNET_NORMAL;
     CONN_INDEX(i).mpi_headlen = 0;

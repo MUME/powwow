@@ -319,6 +319,12 @@ them all also right away, with INFO, as soon as the MUD asks for
 NEW-ENVIRON, so that a MUD that shows its login screen before it gets
 the answers it asks for knows the client by then.
 
+When the MUD offers to compress what it sends with the MUD Client
+Compression Protocol (MCCP2, telnet option COMPRESS2), powwow accepts,
+and decompresses what it reads, also over TLS. If the data does not
+decompress, powwow closes the connection, as nothing after it could be
+read.
+
 ## Control strings from the MUD
 
 Of the control strings that the MUD may send, powwow passes on only the
@@ -1164,8 +1170,9 @@ Example:
 It is possible to capture in the `#capture` file even text that you have
 *already* received: see `#setvar buffer`.
 
-With `--telnet`, the file gets the bytes exactly as the MUD sends them,
-before powwow interprets the telnet protocol: with the telnet commands,
+With `--telnet`, the file gets the bytes that the MUD sends, decrypted
+with TLS and decompressed with MCCP, before powwow interprets the
+telnet protocol: with the telnet commands,
 such as `IAC GA` (bytes 255 249) after a prompt, the `\r` of each line
 and MUME's MPI messages, but without your typed commands.
 The text already received is not in it.

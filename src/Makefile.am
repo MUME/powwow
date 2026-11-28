@@ -12,14 +12,15 @@ endif
 powwow_SOURCES = beam.c cmd.c log.c edit.c cmd2.c eval.c \
     utils.c main.c tcp.c list.c map.c tty.c \
     ptr.c tls.c charset.c width.c sgr.c attr.c charname.c \
-    secret.c sha256.c completion.c osc.c
+    secret.c sha256.c completion.c osc.c mccp.c
 nodist_powwow_SOURCES = gitversion.h
 powwow_LDFLAGS = @dl_ldflags@
 powwowdir = $(pkgincludedir)
 powwow_HEADERS = beam.h cmd.h log.h edit.h cmd2.h eval.h \
     utils.h main.h tcp.h list.h map.h tty.h \
     ptr.h defines.h tls.h charset.h width.h sgr.h attr.h \
-    charname.h regexlib.h secret.h sha256.h completion.h esc.h osc.h
+    charname.h regexlib.h secret.h sha256.h completion.h esc.h osc.h \
+    mccp.h
 powwow_muc_SOURCES = powwow-muc.c
 powwow_muc_LDADD = @CURSES_LIBS@
 powwow_movieplay_SOURCES = powwow-movieplay.c

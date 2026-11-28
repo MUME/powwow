@@ -3309,6 +3309,193 @@ wait $server 2>/dev/null
 has 'a '
 has lastline
 
+# a MUD that compresses with MCCP2, which writes the number of its port
+# to $tmp/port, and what powwow sends to $tmp/sent when powwow closes the
+# connection; with TLS if $1 is tls, then with the certificate of the TLS
+# MUD above; it then takes steps, each a pair of arguments, where TEXT has
+# escapes such as \r and \377: text TEXT, compressed once compression
+# starts, raw TEXT, never compressed, start ARG, IAC SB COMPRESS2 IAC SE,
+# after which it compresses, finish ARG, the end of the stream, bytewise
+# ARG, to send the rest a byte at a time, wait TEXT, to wait for powwow to
+# send TEXT, or pause SECONDS; what the steps make is sent at once before a
+# wait, a pause and the end, so that it can come in one read
+cat > "$tmp/mccp_mud.py" <<'EOF'
+import codecs, os, socket, ssl, sys, time, zlib
+port_file, sent_file, tls, cert, key = sys.argv[1:6]
+steps = sys.argv[6:]
+s = socket.socket()
+s.bind(('127.0.0.1', 0))
+s.listen(1)
+with open(port_file + '.new', 'w') as f:
+    f.write(str(s.getsockname()[1]))
+os.rename(port_file + '.new', port_file)
+c, _ = s.accept()
+if tls == 'tls':
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(cert, key)
+    c = ctx.wrap_socket(c, server_side=True)
+got = b''
+out = b''
+z = None
+bytewise = False
+def push():
+    global out
+    if bytewise:
+        for b in out:
+            c.sendall(bytes([b]))
+            time.sleep(0.01)
+    elif out:
+        c.sendall(out)
+    out = b''
+try:
+    for kind, arg in zip(steps[::2], steps[1::2]):
+        data = codecs.escape_decode(arg.encode('latin-1'))[0]
+        if kind == 'text':
+            out += z.compress(data) + z.flush(zlib.Z_SYNC_FLUSH) if z else data
+        elif kind == 'raw':
+            out += data
+        elif kind == 'start':
+            out += b'\xff\xfaV\xff\xf0'
+            z = zlib.compressobj()
+        elif kind == 'finish':
+            out += z.flush(zlib.Z_FINISH)
+            z = None
+        elif kind == 'bytewise':
+            bytewise = True
+        elif kind == 'wait':
+            push()
+            while data not in got:
+                more = c.recv(4096)
+                if not more:
+                    sys.exit(1)
+                got += more
+        elif kind == 'pause':
+            push()
+            time.sleep(float(arg))
+    push()
+    while True:
+        more = c.recv(4096)
+        if not more:
+            break
+        got += more
+except (OSError, ssl.SSLError):
+    pass
+with open(sent_file, 'wb') as f:
+    f.write(got)
+EOF
+
+# start the MUD of mccp_mud.py, with TLS if $1 is tls, and the steps in
+# the other arguments
+mccp_mud() {
+    rm -f "$tmp/port" "$tmp/sent"
+    tls=$1
+    shift
+    python3 -I "$tmp/mccp_mud.py" "$tmp/port" "$tmp/sent" "$tls" \
+        "$tmp/cert.pem" "$tmp/key.pem" "$@" &
+    server=$!
+    i=0
+    until [ -s "$tmp/port" ] || [ $i -ge 500 ]; do
+        sleep 0.01
+        i=$((i + 1))
+    done
+}
+
+# the output, with its lines joined, must have the text $1
+has_text() {
+    tr -d '\n' < "$tmp/out" | grep -Fq -e "$1" || fail "missing text: $1"
+}
+
+# WILL COMPRESS2, and the DO that powwow answers it with, as escapes for
+# mccp_mud
+will='\377\373V'
+do_compress='\377\375V'
+
+mccp_mud plain raw "$will$will" wait "$do_compress" start - \
+    text 'compressed line\r\n'
+run --until 'compressed line' \
+    'MCCP2: what follows IAC SB COMPRESS2 IAC SE in the same read' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has 'compressed line'
+[ "$(grep -o "$(printf "$do_compress")" "$tmp/sent" | wc -l)" -eq 1 ] \
+    || fail "expected one DO COMPRESS2: $(od -c "$tmp/sent")"
+
+mccp_mud plain raw "$will" wait "$do_compress" start - pause 0.1 \
+    bytewise - text 'slowly compressed\r\n'
+run --until 'slowly compressed' 'MCCP2: a compressed stream a byte at a time' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has_text 'slowly compressed'
+
+mccp_mud plain raw "$will" wait "$do_compress" start - \
+    text 'a room\r\nHP> \377\371after the prompt\r\na\377\377b\r\nlast line\r\n'
+run --until 'last line' 'MCCP2: a prompt with GA, and IAC IAC, in the stream' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has 'a room'
+has_text 'HP> '
+has_text 'after the prompt'
+# one byte 255, which is not UTF-8, whatever the locale shows it as
+grep -Eq '^a.{1,3}b$' "$tmp/out" || fail 'expected one byte between a and b'
+
+mccp_mud plain raw "$will" wait "$do_compress" raw 'Login> \377\371' \
+    start - text 'welcome\r\n'
+run --until 'welcome' 'MCCP2: compression that starts after a GA' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has_text 'Login> '
+has_text 'welcome'
+
+x=$(printf '%020000d' 0)
+mccp_mud plain raw "$will" wait "$do_compress" start - wait '~$#EI' \
+    text "mud-prompt>\\377\\371\\r\\n~\$#EV20007\\nstats\\n$x\\n" \
+    text 'next-prompt>\377\371'
+run --until 'next-prompt>' 'MCCP2: an MPI message longer than a read' \
+    "#option pager=&true
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")
+#request editor"
+wait $server 2>/dev/null
+has_text '#read all 20007 chars.'
+has_text 'next-prompt>'
+
+mccp_mud plain raw "$will" wait "$do_compress" start - text 'one\r\n' \
+    finish - raw 'plain\r\n' start - text 'two\r\n'
+run --until 'two' 'MCCP2: plain text after the end, and a second stream' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has one
+has plain
+has two
+
+mccp_mud plain raw "$will" wait "$do_compress" start - \
+    raw 'not compressed at all'
+run --until 'closed.' 'MCCP2: data that does not decompress' \
+    "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has '#cannot decompress connection "main" (MCCP): incorrect header check'
+has '#connection on "main" closed.'
+
+mccp_mud plain raw "$will" wait "$do_compress" start - \
+    text 'compressed line\r\n'
+run --until 'compressed line' \
+    '#capture --telnet writes the bytes after MCCP2 decompresses them' \
+    "#capture --telnet $tmp/telnet
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+printf '\377\373V\377\372V\377\360compressed line\r\n' > "$tmp/expected"
+cmp -s "$tmp/telnet" "$tmp/expected" \
+    || fail "unexpected bytes: $(od -c "$tmp/telnet")"
+
+if [ -f "$tmp/cert.pem" ]; then
+    mccp_mud tls raw "$will" wait "$do_compress" start - \
+        text 'compressed over TLS\r\n'
+    run --until 'compressed over TLS' 'MCCP2 over TLS' \
+        "#connect main 127.0.0.1 $(cat "$tmp/port") --tls=no-verify"
+    wait $server 2>/dev/null
+    grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out" \
+        && has 'compressed over TLS'
+fi
+
 # a control string takes no room on screen, so the line is not wrapped
 # before x, and #mark leaves it whole
 title=$(printf '%090d' 0 | tr 0 t)
