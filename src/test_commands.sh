@@ -3151,8 +3151,9 @@ fi
 # asks for the terminal type four times and for the NEW-ENVIRON variables,
 # all of them and then some, CLIENT_NAME as a USERVAR and OSC_HYPERLINKS
 # as a VAR, or with "name" only for CLIENT_NAME, sends its argument, with
-# escapes such as \r and \033, once powwow has answered, and writes what
-# powwow sends to $tmp/sent until it closes
+# escapes such as \r and \033, once powwow has answered, also with the
+# INFO that it sends with its WILL NEW-ENVIRON, and writes what powwow
+# sends to $tmp/sent until it closes
 cat > "$tmp/telnet_mud.py" <<'EOF'
 import codecs, os, socket, sys
 port_file, sent_file, mode, text = sys.argv[1:5]
@@ -3167,14 +3168,14 @@ c, _ = s.accept()
 if mode == 'name':
     asks = bytes([IAC, DO, ENVIRON, IAC, SB, ENVIRON, 1, 0]) + b'CLIENT_NAME'
     asks += bytes([IAC, SE])
-    answers = 1
+    answers = 2
 else:
     asks = bytes([IAC, DO, TTYPE, IAC, DO, ENVIRON])
     asks += bytes([IAC, SB, TTYPE, 1, IAC, SE]) * 4
     asks += bytes([IAC, SB, ENVIRON, 1, IAC, SE])
     asks += (bytes([IAC, SB, ENVIRON, 1, 3]) + b'CLIENT_NAME' + bytes([0])
              + b'OSC_HYPERLINKS' + bytes([0]) + b'NOPE' + bytes([IAC, SE]))
-    answers = 6
+    answers = 7
 c.sendall(asks)
 got = b''
 c.settimeout(5)
@@ -3236,8 +3237,6 @@ subs = re.findall(IAC + SB + b'(.*?)' + IAC + SE, got, re.S)
 ttypes = [s[2:] for s in subs if s[:2] == b'\x18\x00']
 environs = [s[2:] for s in subs if s[:2] == b"'\x00"]
 infos = [s[2:] for s in subs if s[:2] == b"'\x02"]
-if infos != [b'\x03OSC_HYPERLINKS\x010']:
-    print('NEW-ENVIRON INFO %r' % infos)
 name = re.fullmatch(rb'POWWOW (\S+)', ttypes[0] if ttypes else b'')
 if (len(ttypes) != 4 or name is None or ttypes[1] != b'xterm'
         or not re.fullmatch(rb'MTTS (517|2565)', ttypes[2])
@@ -3251,6 +3250,12 @@ else:
             b'\x00CLIENT_NAME\x01POWWOW\x03OSC_HYPERLINKS\x011\x00NOPE']
     if environs != want:
         print('NEW-ENVIRON %r' % environs)
+    # all the variables with the WILL, before any SEND, and OSC_HYPERLINKS
+    # once #option links changes
+    if infos != [want[0], b'\x03OSC_HYPERLINKS\x010']:
+        print('NEW-ENVIRON INFO %r' % infos)
+    if got.find(b"\xff\xfa'\x02") > got.find(b"\xff\xfa'\x00"):
+        print('expected the INFO before the IS')
 EOF
 [ -s "$tmp/check" ] && fail "$(cat "$tmp/check")"
 # the link whole, on one row, as its URL takes no room on screen, and with
@@ -3274,16 +3279,19 @@ has 'a file link'
 grep -aq 'OSC_HYPERLINKS.0' "$tmp/sent" \
     || fail 'expected OSC_HYPERLINKS 0 in NEW-ENVIRON'
 
-# INFO only to a MUD that asked for OSC_HYPERLINKS
+# OSC_HYPERLINKS with the WILL, and again when it changes, also to a MUD
+# that asked only for CLIENT_NAME
 telnet_mud name 'lastline\r\n'
 run --until '#option links is now off' \
-    '#option links changed tells only a MUD that asked for it' \
+    '#option links changed tells a MUD that did not ask for it' \
     "#option +links
 #action >+l ^lastline=#option -links
 #connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
 wait $server 2>/dev/null
-grep -aq OSC_HYPERLINKS "$tmp/sent" \
-    && fail 'expected no OSC_HYPERLINKS sent'
+grep -aq 'OSC_HYPERLINKS.1' "$tmp/sent" \
+    || fail 'expected OSC_HYPERLINKS 1 with the WILL'
+grep -aq 'OSC_HYPERLINKS.0' "$tmp/sent" \
+    || fail 'expected OSC_HYPERLINKS 0 once it changed'
 
 # a link with no end on its line is dropped up to the end of the line
 telnet_mud all 'a \033]8;;https://example.org/ broken\r\nlastline\r\n'
