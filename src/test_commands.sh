@@ -3707,9 +3707,10 @@ with open(sys.argv[1] + '.new', 'w') as f:
     f.write(str(s.getsockname()[1]))
 os.rename(sys.argv[1] + '.new', sys.argv[1])
 c, _ = s.accept()
-c.sendall(b'A room.\r\nMore> \xff\xf9')
+# the bytes after the GA are kept for the next read, and written once
+c.sendall(b'A room.\r\nMore> \xff\xf9HP:>\r\n')
 time.sleep(0.5)
-c.sendall(b'HP:>\r\nBye\r\n')
+c.sendall(b'Bye\r\n')
 c.close()
 EOF
     name='#capture --telnet writes the bytes the MUD sends'

@@ -799,6 +799,18 @@ static void keep_rest(connsess *conn, const byte *s, int len)
     conn->restlen += len;
 }
 
+/*
+ * write to the #capture --telnet and --pcap files the bytes from 'from' to
+ * 'to', which read_telnet() parsed, as received from the main connection
+ */
+static void log_parsed(connsess *conn, const byte *from, const byte *to)
+{
+    if (conn == main_connection && !conn->spawn && to > from) {
+        log_telnet(from, to - from);
+        log_pcap(conn->fd, false, from, to - from);
+    }
+}
+
 /* the work of tcp_read(), which holds the replies this writes */
 static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
 {
@@ -819,8 +831,7 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
     memcpy(rawbuf, conn->mpi_head, held);
     int i;
     /* the bytes after a GA that ended a prompt, read already */
-    bool rest = conn->restlen != 0;
-    if (rest) {
+    if (conn->restlen != 0) {
         i = MIN2(conn->restlen, (int)maxsize - held);
         memcpy(rawbuf + held, conn->rest, i);
         conn->restlen -= i;
@@ -854,12 +865,6 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
         tcp_close(NULL);
         return 0;
     }
-    /* the bytes just read, before the telnet protocol is interpreted;
-     * those held were written when they were read */
-    if (conn == main_connection && !conn->spawn && !rest) {
-        log_telnet(rawbuf + held, i);
-        log_pcap(conn->fd, false, rawbuf + held, i);
-    }
     i += held;
     conn->mpi_headlen = 0;
 
@@ -880,7 +885,13 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
     bool kept = false;
     /* where the text ends that a GA ended as a prompt, or NULL */
     byte *ga_end = NULL;
-    for (byte *s = rawbuf; i != 0; ++s, --i) {
+    /*
+     * the bytes from s on, i of them, are left to parse; those parsed are
+     * written to the #capture files at the end, except those held, which
+     * were written in the read that kept them
+     */
+    byte *s;
+    for (s = rawbuf; i != 0; ++s, --i) {
         switch (state) {
         case TELNET_NORMAL:
         case TELNET_ALT_NORMAL:
@@ -932,6 +943,9 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                     && mpi_header_cut(s, i)) {
                     memcpy(conn->mpi_head, s, i);
                     conn->mpi_headlen = i;
+                    /* written now, with what this read parsed */
+                    s += i;
+                    i = 0;
                     goto end;
                 }
 
@@ -967,8 +981,10 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                         int used = process_message(conn, (char *)s + 1,
                                                    i - 1);
                         /* a command it ran may have closed conn */
-                        if (conn->generation != generation)
+                        if (conn->generation != generation) {
+                            log_parsed(conn, rawbuf + held, s + i);
                             return (char *)linestart - (char *)buffer;
+                        }
                         /* no +MPILEN here, as it was already processed. */
                         s += used;
                         i -= used;
@@ -1194,6 +1210,8 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
         }
     }
  end:
+    /* the rest of the read after a GA is written when it is parsed */
+    log_parsed(conn, rawbuf + held, s + i);
     conn->state = state;
     conn->old_state = old_state;
     /* also a GA alone, after the text of an earlier read */
