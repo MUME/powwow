@@ -123,7 +123,7 @@ const char *const error_msg[] = {
     "operand or index out of range",
     "missing right parenthesis",
     "missing left parenthesis",
-    "internal error!",
+    "internal error",
     "operator not supported",
     "operation not completed (internal error)",
     "unknown error",
