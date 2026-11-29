@@ -667,7 +667,8 @@ static int tcp_connect(const char *addr, int port, const char *protocol)
     }
     if (gai != 0) {
         tty_putc('\n');
-        tty_message("#cannot look up %s: %s\n", addr, gai_strerror(gai));
+        message_wrap(WRAP_CONT, "#cannot look up %s: %s", addr,
+                     gai_strerror(gai));
         return -1;
     }
 
@@ -1939,7 +1940,7 @@ void tcp_togglesnoop(const char *id)
                            conn->id, conn->active ? "" : "non");
         }
     } else {
-        message_printf("#no such connection: %s\n", id);
+        wrap_printf("#no such connection: %s", id);
     }
 }
 

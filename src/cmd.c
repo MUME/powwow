@@ -364,17 +364,17 @@ static void cmd_module(char *arg)
 
     void *lib = dlopen(libname, RTLD_GLOBAL | RTLD_LAZY);
     if (lib == NULL) {
-        message_printf("#module error: %s\n", dlerror());
+        wrap_printf("#module error: %s", dlerror());
         return;
     } else {
-        message_printf("#module loaded %s\n", libname);
+        wrap_printf("#module loaded %s", libname);
     }
 
     void (*func)(void) = dlsym(lib, "powwow_init");
     if (func != NULL) {
         (*func)();
     } else {
-        message_printf("#module error: %s\n", dlerror());
+        wrap_printf("#module error: %s", dlerror());
     }
 }
 #endif
@@ -1070,7 +1070,7 @@ static void cmd_hilite(char *arg)
             h->own = true;
         }
     } else {
-        message_printf("#hilite: %s\n", why);
+        wrap_printf("#hilite: %s", why);
         if (opt_info) {
             message_printf("#syntax: #hilite [input|messages]"
                            " [<attribute>|off|default]\n");
@@ -1186,9 +1186,9 @@ static void cmd_host(char *arg)
             hostinfo.utf8 = utf8;
 
             if (opt_info)
-                message_printf("#host set to: %s %d%s%s\n", hostinfo.name,
-                               hostinfo.port, tlsopt_str(&hostinfo.tlsopt),
-                               charset_flag_str(utf8));
+                wrap_printf("#host set to: %s %d%s%s", hostinfo.name,
+                            hostinfo.port, tlsopt_str(&hostinfo.tlsopt),
+                            charset_flag_str(utf8));
             return;
         }
     } else if (*hostinfo.name != '\0') {
@@ -1430,7 +1430,7 @@ static void cmd_init(char *arg)
         if (*++arg != '\0') {
             my_strncpy(initstr, arg, BUFSIZE - 1);
             if (opt_info) {
-                message_printf("#init: %s\n", initstr);
+                wrap_printf("#init: %s", initstr);
             }
         } else {
             *initstr = '\0';
@@ -2403,7 +2403,7 @@ static void cmd_setvar(char *arg)
                 if (real_error() || i != EVAL_TYPE_NUM
                     || *skipspace(arg) != '\0') {
                     error = NO_ERROR;
-                    message_printf("#setvar: not an integer: %s\n", value);
+                    wrap_printf("#setvar: not an integer: %s", value);
                     return;
                 }
             }
@@ -2942,7 +2942,7 @@ static bool maybe_flag_args(char **argp, struct tls_options *tlsopt,
             } else {
                 const char *targ = *argp;
                 if (!parse_tls_flag(tlsopt, &targ, true)) {
-                    message_printf("#connect: invalid argument '%s'\n", *argp);
+                    wrap_printf("#connect: invalid argument '%s'", *argp);
                     return false;
                 }
                 if (!tlsopt->use_tls)
@@ -3075,7 +3075,7 @@ static void cmd_spawn(char *arg)
 static void cmd_speedwalk(char *arg)
 {
     bool save_speedwalk = opt_speedwalk;
-    message_printf("#executing speedwalk '%s'\n", arg);
+    wrap_printf("#executing speedwalk '%s'", arg);
     opt_speedwalk = true;
     if (!map_walk(skipspace(arg), false, false)) {
         message_printf("#cannot execute the speedwalk\n");
@@ -4154,7 +4154,7 @@ static void delete_secret(const char *arg)
     if (end == arg || *skipspace(end) != '\0') {
         message_printf("#syntax: #secret [add|delete [<number>]|=<hash>]\n");
     } else if (n < 1 || n > secret_count()) {
-        message_printf("#no secret %s\n", arg);
+        wrap_printf("#no secret %s", arg);
     } else {
         secret_delete((int)n - 1);
         config_changed();

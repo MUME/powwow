@@ -46,8 +46,7 @@ static void tls_nofail(int error, const char *file, int line, const char *func)
 {
     if (error >= 0)
         return;
-    message_printf("#%s:%d: %s: %s\n", file, line, func,
-                   gnutls_strerror(error));
+    wrap_printf("#%s:%d: %s: %s", file, line, func, gnutls_strerror(error));
     tty_flush();
     abort();
 }
@@ -180,8 +179,7 @@ static int cert_verify_callback(gnutls_session_t session)
         return -1;
     }
     if (rc < 0) {
-        message_printf("#failed to verify certificate: %s\n",
-                       gnutls_strerror(rc));
+        wrap_printf("#failed to verify certificate: %s", gnutls_strerror(rc));
         return -1;
     }
 
@@ -191,7 +189,7 @@ static int cert_verify_callback(gnutls_session_t session)
         gnutls_datum_t out;
         tls_nofail(gnutls_certificate_verification_status_print(
                        cert_status, type, &out, 0));
-        message_printf("#failed to verify certificate: %s\n", out.data);
+        wrap_printf("#failed to verify certificate: %s", out.data);
         gnutls_free(out.data);
         return -1;
     }
@@ -279,7 +277,7 @@ bool tls_upgrade(struct connsess *conn, const struct tls_options *tlsopt)
         }
         if (!gnutls_error_is_fatal(res))
             continue;
-        message_printf("#TLS handshake failed: %s\n", gnutls_strerror(res));
+        wrap_printf("#TLS handshake failed: %s", gnutls_strerror(res));
         return false;
     }
 }

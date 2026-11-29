@@ -529,7 +529,7 @@ static bool suffix_regcomp(const char *pattern, regex_t *re)
         return true;
     char why[BUFSIZE];
     regerror(errcode, re, why, sizeof why);
-    message_printf("#regexp error: %s\n", why);
+    wrap_printf("#regexp error: %s", why);
     return false;
 }
 

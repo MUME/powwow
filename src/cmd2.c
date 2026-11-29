@@ -376,7 +376,7 @@ void show_group(const char *group)
     for (const actionnode *p = actions; p != NULL; p = p->next)
         count += in_group(p->group, group) ? 1 : 0;
     if (count == 0) {
-        message_printf("#no aliases or actions are in group %s\n", group);
+        wrap_printf("#no aliases or actions are in group %s", group);
         return;
     }
     message_printf("#the following %s in group %s:\n",
@@ -576,7 +576,7 @@ void parse_action(char *str, bool onprompt)
                     if (regerror(errcode, regexp, tmp, n) == 0) {
                         errmsg("invalid regular expression");
                     } else {
-                        message_printf("#regexp error: %s\n", tmp);
+                        wrap_printf("#regexp error: %s", tmp);
                     }
                     free(tmp);
                     free(regexp);
@@ -803,7 +803,7 @@ void parse_mark(char *str)
         struct attr attr;
         char why[BUFSIZE];
         if (!attr_parse_why(p, &attr, why, sizeof(why))) {
-            message_printf("#mark: %s\n", why);
+            wrap_printf("#mark: %s", why);
             error = SYNTAX_ERROR;
             if (opt_info)
                 show_attr_syntax();
@@ -1346,7 +1346,7 @@ static void parse_bind_noninteractive(char *arg)
 {
     char *p = strchr(arg, ' ');
     if (p == NULL) {
-        message_printf("#syntax error: \"#bind %s\"\n", arg);
+        wrap_printf("#syntax error: \"#bind %s\"", arg);
         return;
     }
     *(p++) = '\0';
@@ -1357,7 +1357,7 @@ static void parse_bind_noninteractive(char *arg)
     int seqlen;
     p = unescape_seq(rawseq, p, &seqlen);
     if (p[0] == '\0' || p[1] == '\0') {
-        message_printf("#syntax error: \"#bind %s %s\"\n", arg, seq);
+        wrap_printf("#syntax error: \"#bind %s %s\"", arg, seq);
         return;
     }
     *p++ = '\0';
