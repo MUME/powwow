@@ -13,6 +13,7 @@
 #  include <strings.h>
 #endif
 #include <clocale>
+#include <csignal>
 
 // does the terminal take UTF-8, as the locale says? asked before Qt, which
 // switches a locale that is not UTF-8 to one that is
@@ -28,9 +29,21 @@ static bool utf8_locale()
 #endif
 }
 
+#ifndef Q_OS_WIN
+static void ignore_hangup(int)
+{
+}
+#endif
+
 int main(int argc, char *argv[])
 {
     bool utf8 = utf8_locale();
+#ifndef Q_OS_WIN
+    // the terminal it was started from, closed, does not close the
+    // launcher; caught rather than ignored, as an ignored signal stays
+    // ignored in the terminals and the powwow that it starts
+    std::signal(SIGHUP, ignore_hangup);
+#endif
     QGuiApplication app(argc, argv);
     QGuiApplication::setOrganizationName("powwow");
     QGuiApplication::setApplicationName("powwow");
