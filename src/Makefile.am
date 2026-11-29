@@ -12,7 +12,7 @@ endif
 powwow_SOURCES = beam.c cmd.c log.c edit.c cmd2.c eval.c \
     utils.c main.c tcp.c list.c map.c tty.c \
     ptr.c tls.c charset.c width.c sgr.c attr.c charname.c \
-    secret.c sha256.c completion.c osc.c mccp.c
+    secret.c sha256.c completion.c osc.c mccp.c wim.c
 nodist_powwow_SOURCES = gitversion.h
 powwow_LDFLAGS = @dl_ldflags@
 powwowdir = $(pkgincludedir)
@@ -20,7 +20,7 @@ powwow_HEADERS = beam.h cmd.h log.h edit.h cmd2.h eval.h \
     utils.h main.h tcp.h list.h map.h tty.h \
     ptr.h defines.h tls.h charset.h width.h sgr.h attr.h \
     charname.h regexlib.h secret.h sha256.h completion.h esc.h osc.h \
-    mccp.h
+    mccp.h wim.h
 powwow_muc_SOURCES = powwow-muc.c
 powwow_muc_LDADD = @CURSES_LIBS@
 powwow_movieplay_SOURCES = powwow-movieplay.c
@@ -38,15 +38,16 @@ noinst_PROGRAMS = follow
 follow_SOURCES = follow.c
 
 check_PROGRAMS = test_charset test_ptr test_sgr test_attr test_secret \
-    test_osc
+    test_osc test_wim
 test_charset_SOURCES = test_charset.c charset.c width.c
 test_ptr_SOURCES = test_ptr.c ptr.c
 test_sgr_SOURCES = test_sgr.c sgr.c
 test_attr_SOURCES = test_attr.c attr.c
 test_secret_SOURCES = test_secret.c secret.c sha256.c
 test_osc_SOURCES = test_osc.c osc.c
+test_wim_SOURCES = test_wim.c wim.c charset.c width.c
 TESTS = test_charset test_ptr test_sgr test_attr test_secret test_osc \
-    test_commands.sh test_split.sh
+    test_wim test_commands.sh test_split.sh
 
 EXTRA_DIST = plugtest.c test_commands.sh test_split.sh test_split.py
 

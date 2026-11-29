@@ -36,6 +36,7 @@
 #include "tcp.h"
 #include "charset.h"
 #include "width.h"
+#include "wim.h"
 
 #include <sys/ioctl.h>
 #include <termios.h>
@@ -239,6 +240,22 @@ bool tty_guess_hyperlinks(void)
             || getenv("WT_SESSION") != NULL);
 }
 
+/* is the terminal in win32-input-mode, and its events decoded? */
+static bool tty_wim;
+static struct wim_decoder tty_wim_decoder;
+
+/*
+ * does powwow turn on win32-input-mode? in Windows Terminal, whose number
+ * pad then comes apart from the other keys, but not in tmux or GNU
+ * screen, which keep its variables but do not pass the mode on
+ */
+static bool tty_wants_wim(void)
+{
+    return (getenv("WT_SESSION") != NULL
+            && getenv("TMUX") == NULL && getenv("STY") == NULL
+            && !env_starts("TERM", "screen") && !env_starts("TERM", "tmux"));
+}
+
 /*
  * Set the terminal to character-at-a-time-without-echo mode, and save the
  * original state in ttybsave
@@ -261,6 +278,11 @@ void tty_start(void)
     fcntl(tty_read_fd, F_SETFL, O_NONBLOCK | orig_read_fd_fl);
 
     tty_puts(kpadstart);
+    tty_wim = tty_wants_wim();
+    if (tty_wim) {
+        tty_wim_decoder = (struct wim_decoder){ 0 };
+        tty_puts(WIM_ON);
+    }
     tty_flush();
 
     tty_write_state.utf8 = tty_locale_utf8();
@@ -283,6 +305,8 @@ void tty_quit(void)
     if (tty_gone)
         return;
     tcsetattr(tty_read_fd, TCSANOW, &ttybsave);
+    if (tty_wim)
+        tty_puts(WIM_OFF);
     tty_puts(kpadend);
     tty_flush();
     fcntl(tty_read_fd, F_SETFL, orig_read_fd_fl);
@@ -1702,8 +1726,10 @@ int tty_read(char *buf, size_t count)
                 tty_in_used - tty_in_start);
         tty_in_used -= tty_in_start;
         tty_in_start = 0;
-        int did_read = read(tty_read_fd, tty_in_buf + tty_in_used,
-                            sizeof(tty_in_buf) - tty_in_used);
+        size_t room = sizeof(tty_in_buf) - tty_in_used;
+        if (tty_wim)
+            room -= WIM_PARTIAL_MAX;
+        int did_read = read(tty_read_fd, tty_in_buf + tty_in_used, room);
         if (did_read < 0 && errno == EINTR)
             continue;
         if (did_read < 0 && errno != EAGAIN && errno != EWOULDBLOCK)
@@ -1712,7 +1738,11 @@ int tty_read(char *buf, size_t count)
             tty_eof = true;
         if (did_read <= 0)
             break;
-        tty_in_used += did_read;
+        if (tty_wim)
+            tty_in_used += wim_decode(&tty_wim_decoder,
+                                      tty_in_buf + tty_in_used, did_read);
+        else
+            tty_in_used += did_read;
     }
 
     return result;

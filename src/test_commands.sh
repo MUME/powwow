@@ -242,6 +242,28 @@ run '#bind lists the keys that run commands, also the default ones' '#bind'
 has '#keys that run commands:'
 has '#bind KP7 ^[Ow=look'
 
+# the keys of Windows Terminal in win32-input-mode: KP3, then
+# #print ("a" + "3"), with the 3 of the top row and the Enter as events
+kp3="${esc}[99;81;51;1;32;1_${esc}[99;81;51;0;32;1_"
+three="${esc}[51;4;51;1;32;1_${esc}[51;4;51;0;32;1_"
+enter="${esc}[13;28;13;1;32;1_${esc}[13;28;13;0;32;1_"
+WT_SESSION=test
+export WT_SESSION
+run 'in Windows Terminal, the number pad comes apart from the digits' \
+    '#bind KP3 ^[Os=#print ("south")' \
+    "$kp3#print (\"a\" + \"$three\")$enter"
+has 'south'
+has 'a3'
+grep -Fq '<ESC>[?9001h' "$tmp/out" || fail 'no win32-input-mode'
+grep -Fq '<ESC>[?9001l' "$tmp/out" || fail 'win32-input-mode left on'
+TMUX=test
+export TMUX
+run 'in tmux in Windows Terminal, the keys are not decoded' \
+    '#bind KP3 ^[Os=#print ("south")' "$kp3"
+lacks 'south'
+grep -Fq '<ESC>[?9001h' "$tmp/out" && fail 'win32-input-mode in tmux'
+unset TMUX WT_SESSION
+
 run 'bind tells a new key from a redefined one' '#bind zzz ^X^Z=#print ("a")
 #bind zzz ^X^Z=#print ("b")'
 has '#new key binding: zzz ^X^Z=#print ("a")'
@@ -1536,8 +1558,9 @@ envelope" ] || fail "en dash, en quad, en space and envelope are not first"
         '#print ("x\N{em dash}y \u{e9} \N{U+263A} \N{nosuch}")'
     has 'x—y é ☺ N{nosuch}'
 
-    # a read that gives no key, here the start of a character, does not
-    # keep C-c from quitting when pressed again
+    # a read that gives no key, as of the start of a character here, or of
+    # the release of a key in win32-input-mode, does not keep C-c from
+    # quitting when pressed again
     name='C-c twice quits, also with a read that gives no key between'
     : > "$tmp/raw"
     {

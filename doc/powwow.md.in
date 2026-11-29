@@ -895,6 +895,15 @@ with:
 | 8 | `n` |
 | 9 | `u` |
 
+They also work in Windows Terminal, whose number pad sends the same
+digits as the top row: there powwow turns on win32-input-mode, in which
+Windows Terminal tells the keys apart, but not in tmux or GNU screen,
+which do not pass that mode on. With NumLock on, the number pad keys
+then send `ESC O p` to `ESC O y` for 0 to 9 and `ESC O n` for the
+point; with NumLock off, they send what Windows Terminal sends for
+them otherwise, such as the arrows. Enter and the operator keys send
+what the other Enter, `+`, `-`, `*` and `/` do.
+
 The reserved names that powwow identifies as line-editing functions
 are in "Command line editing" below, together with the default keys used
 for them.

@@ -2430,8 +2430,8 @@ static void get_user_input(void)
         syserr("cannot read from the terminal");
 
     /* a key typed after the break key: pressing it again does not quit;
-     * a read that gives no key, such as of the start of a character, is
-     * not one */
+     * a read that gives no key, such as of the start of a character or
+     * of the release of a key in win32-input-mode, is not one */
     confirm = false;
 
     if (typed_shown) {
