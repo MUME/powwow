@@ -1266,7 +1266,6 @@ static noreturn void mainloop(void)
         }
         if (FD_ISSET(tty_read_fd, &readfds)) {
             current_connection = main_connection;
-            confirm = false;
             get_user_input();
         }
     }
@@ -2429,6 +2428,11 @@ static void get_user_input(void)
     }
     if (j < 0 || (chunk == 1 && j != chunk))
         syserr("cannot read from the terminal");
+
+    /* a key typed after the break key: pressing it again does not quit;
+     * a read that gives no key, such as of the start of a character, is
+     * not one */
+    confirm = false;
 
     if (typed_shown) {
         input_hide_hint();

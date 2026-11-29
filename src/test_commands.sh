@@ -1535,6 +1535,30 @@ envelope" ] || fail "en dash, en quad, en space and envelope are not first"
     run 'escapes insert characters by name or code point' \
         '#print ("x\N{em dash}y \u{e9} \N{U+263A} \N{nosuch}")'
     has 'x—y é ☺ N{nosuch}'
+
+    # a read that gives no key, here the start of a character, does not
+    # keep C-c from quitting when pressed again
+    name='C-c twice quits, also with a read that gives no key between'
+    : > "$tmp/raw"
+    {
+        sync_powwow 1
+        kill -INT "$(cat "$tmp/pid")"
+        wait_for 'press C-c again to quit'
+        printf '\303'
+        sleep 0.5
+        kill -INT "$(cat "$tmp/pid")"
+        sleep 0.5
+        printf '#quit\n'
+    } | sh -c 'echo $$ > "$1"; exec "$2"' sh "$tmp/pid" "$POWWOW" \
+          > "$tmp/raw" 2>&1 &
+    pid=$!
+    (sleep 20; kill -9 $pid) > /dev/null 2>&1 &
+    watchdog=$!
+    wait $pid
+    kill $watchdog 2>/dev/null
+    wait $watchdog 2>/dev/null
+    sed -e "s/$esc\[K//g" -e "s/$cr//g" "$tmp/raw" > "$tmp/out"
+    has '#interrupted'
     LC_ALL=C
 fi
 
