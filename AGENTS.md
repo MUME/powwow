@@ -80,6 +80,11 @@ committed, understand it, and take responsibility for it as its author.
   names are always lowercase.
 - **Messages:** what powwow prints has no tabs; align columns with spaces.
   Wrapping measures a tab as 0 columns, where the terminal moves up to 8.
+- **Message style:** a message starts in lowercase and ends without a
+  period or an exclamation mark, and a semicolon joins two parts of one:
+  `"#no connections left; type #quit to quit"`. Errors about the command
+  line start with the program's name: `"%s: too many
+  arguments\n", argv[0]`.
 
 ## Layout
 
