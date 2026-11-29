@@ -3360,6 +3360,8 @@ try:
         elif kind == 'finish':
             out += z.flush(zlib.Z_FINISH)
             z = None
+        elif kind == 'stop':
+            z = None
         elif kind == 'bytewise':
             bytewise = True
         elif kind == 'wait':
@@ -3553,6 +3555,22 @@ run --until 'uncompressed line' \
 wait $server 2>/dev/null
 has '#option compress is now off.'
 has 'uncompressed line'
+
+# MUME stops on DONT without ending the stream, and sends WONT as it is,
+# also in the same read as compressed text, and a byte at a time
+for bytewise in '' 'bytewise -'; do
+    mccp_mud plain $bytewise raw "$will" wait "$do_compress" start - \
+        text 'compressed line\r\n' wait '\377\376V' text 'last\r\n' stop - \
+        raw '\377\374Vuncompressed line\r\n'
+    run --until 'uncompressed line' \
+        "#option compress off: the MUD stops the stream without its end${bytewise:+, a byte at a time}" \
+        "#action >c ^compressed line=#option -compress
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+    wait $server 2>/dev/null
+    has_text 'last'
+    has_text 'uncompressed line'
+    grep -q 'cannot decompress' "$tmp/out" && fail 'unexpected error'
+done
 
 # #connect lists the ratio of compression while the MUD compresses
 mccp_mud plain raw "$will" wait "$do_compress" raw 'before\r\n' pause 0.3 \

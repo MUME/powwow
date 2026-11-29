@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+#include <arpa/telnet.h>
 
 #include <zlib.h>
 
@@ -62,6 +63,17 @@ static ssize_t mccp_read_ended(connsess *conn, void *buf, size_t count)
     return n;
 }
 
+/*
+ * whether the stream stopped without its end: at the boundary of a block,
+ * on that of a byte, before an IAC, as no block starts with 255, which has
+ * a reserved type; MUME stops so on DONT COMPRESS2, and sends WONT
+ */
+static bool mccp_stopped(const struct mccp *m)
+{
+    return (m->strm.data_type & 128) != 0 && (m->strm.data_type & 7) == 0
+        && m->strm.avail_in != 0 && *m->strm.next_in == IAC;
+}
+
 static ssize_t mccp_read(connsess *conn, void *buf, size_t count)
 {
     struct mccp *m = conn->mccp;
@@ -79,7 +91,11 @@ static ssize_t mccp_read(connsess *conn, void *buf, size_t count)
     m->strm.next_out = buf;
     m->strm.avail_out = count;
     uInt avail_in = m->strm.avail_in;
-    int ret = inflate(&m->strm, Z_SYNC_FLUSH);
+    /* a block at a time, to see where the stream stops */
+    int ret;
+    do {
+        ret = mccp_stopped(m) ? Z_STREAM_END : inflate(&m->strm, Z_BLOCK);
+    } while (ret == Z_OK && m->strm.avail_out != 0 && m->strm.avail_in != 0);
     size_t got = count - m->strm.avail_out;
     conn->mccp_in += avail_in - m->strm.avail_in;
     conn->mccp_out += got;
