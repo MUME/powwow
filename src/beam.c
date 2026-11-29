@@ -203,7 +203,7 @@ int process_message(connsess *conn, char *buf, int len)
     }
     /* as a message, over the progress */
     tty_printf("\r%s", tty_clreoln);
-    tty_message("#read all %d chars.\n", msglen);
+    tty_message("#read all %d chars\n", msglen);
 
     char *text = t.text;
     if (t.kept < msglen) {
@@ -633,12 +633,12 @@ static void show_edit_suffixes(void)
     suffixnode *lists[] = { suffix_mud, *suffix_user_rules() };
     const char *kinds[] = { "", "user-wide " };
     for (int i = 0; i < 2; ++i) {
-        message_printf("#%s %sedit suffix%s defined%c\n",
+        message_printf("#%s %sedit suffix%s defined%s\n",
                        lists[i] != NULL ? "the following" : "no", kinds[i],
                        (lists[i] != NULL && lists[i]->next == NULL
                         ? " is"
                         : "es are"),
-                       lists[i] != NULL ? ':' : '.');
+                       lists[i] != NULL ? ":" : "");
         for (suffixnode *n = lists[i]; n != NULL; n = n->next)
             tty_message("#editsuffix %s=%s\n", n->pattern, n->suffix);
     }
@@ -673,7 +673,7 @@ void parse_edit_suffix(char *arg)
     *eq = '\0';
     const char *suffix = eq + 1;
     if (*arg == '\0') {
-        message_printf("#editsuffix: the pattern must be non-empty.\n");
+        message_printf("#editsuffix: the pattern must be non-empty\n");
         return;
     }
 

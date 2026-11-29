@@ -198,7 +198,7 @@ fi
 
 run --eof '#bind gives up waiting for a key at the end of the input' \
     '#bind foo=bar'
-has '#please press the key "foo" : #unable to get key. Giving up.'
+has '#please press the key "foo" : #cannot get the key; giving up'
 
 run 'var deletes an unnamed number variable' '#($3 = "text")
 #(@3 = 5)
@@ -210,8 +210,8 @@ has '@3=0'
 
 run 'action reports errors in its pattern expression' '#action >e (1+)=x
 #action >f (1)=x'
-has '#action: #error: value expected.'
-has '#action: #error: string expected.'
+has '#action: #error: value expected'
+has '#action: #error: string expected'
 
 run 'prompt with a group' '#prompt >q@c bar=#print ("prompt")
 #action >p@a foo=#print ("action")
@@ -270,7 +270,7 @@ run 'an instruction for an unknown connection' '##nosuch hello
 {#print ("in a block")
 #print ("alive")'
 has '#no connection named "nosuch"'
-has '#error: missing right parenthesis.'
+has '#error: missing right parenthesis'
 has 'alive'
 
 run 'without UTF-8, the help quotes commands with '"'" '#help history
@@ -399,7 +399,7 @@ run 'texts are limited to 1 MB by default' '#setvar
 #($a = "x" * 1048576)
 #($a = "x" * 1048577)'
 has '#setvar mem=1048576 (default)'
-[ "$(grep -c '^#error: text/string longer than limit, discarded\.$' \
+[ "$(grep -c '^#error: text/string longer than limit, discarded$' \
        "$tmp/out")" -eq 1 ] || fail 'expected one error for the limit'
 
 run '#save saves #setvar mem=0' "#file =$tmp/mem.pw
@@ -506,7 +506,7 @@ say password=hunter22!
 #option +words
 #save"
 history
-has '#secret number 1 added.'
+has '#secret number 1 added'
 lacks 'hunter22'
 lacks_history hunter22
 has_history '#secret add'
@@ -598,7 +598,7 @@ run --args "--config=$tmp/hl.conf $tmp/hl.pw" \
 #save'
 grep -aq 'input highlighting is now .*<ESC>\[4mon<ESC>\[m.* (user-wide def' \
     "$tmp/out" || fail 'expected the user-wide underline after default'
-has '#message highlighting is now off.'
+has '#message highlighting is now off'
 grep -Fxq '#hilite messages none' "$tmp/hl.pw" \
     || fail "expected the MUD's own #hilite messages in its file"
 grep -Fq '#hilite input' "$tmp/hl.pw" \
@@ -624,8 +624,8 @@ run --args "--config=$tmp/hl.conf $tmp/hl.pw" \
 #hilite
 #hilite default
 #hilite'
-has '#input highlighting is now off.'
-has '#message highlighting is now off.'
+has '#input highlighting is now off'
+has '#message highlighting is now off'
 has '#hilite input none'
 has '#hilite messages none'
 # the messages are underlined again
@@ -749,23 +749,23 @@ grep -Fq 'links' "$conf" && fail 'expected no #option links once auto'
 TERM_PROGRAM=iTerm.app
 export TERM_PROGRAM
 run 'links are guessed on in iTerm2' '#option links=auto'
-has '#option links is now auto: on.'
+has '#option links is now auto: on'
 STY=1.pts-0.host
 export STY
 TERM=xterm-256color
 run 'links are guessed off in GNU screen' '#option links=auto'
-has '#option links is now auto: off.'
+has '#option links is now auto: off'
 unset STY
 TERM=screen-256color
 run 'links are guessed off with a TERM of screen' '#option links=auto'
-has '#option links is now auto: off.'
+has '#option links is now auto: off'
 unset TERM_PROGRAM
 TERM=xterm
 
 run '#option links=auto makes it a guess again' '#option +links
 #option links=auto
 #option'
-has '#option links is now auto: off.'
+has '#option links is now auto: off'
 grep -Fq ' links=auto' "$tmp/out" || fail 'expected links=auto in #option'
 "$POWWOW" "--config=$conf" --set keepalive=0 > /dev/null 2>&1 \
     || fail '--set keepalive=0 failed'
@@ -887,8 +887,8 @@ run 'Tab completes the subcommands of #secret, and #secret add numbers them' \
 hunter21' "#secret ad	
 hunter22
 "
-has '#secret number 1 added.'
-has '#secret number 2 added.'
+has '#secret number 1 added'
+has '#secret number 2 added'
 
 run '#secret: a secret entered is left as <redacted>' \
     '#hilite messages bold
@@ -908,7 +908,7 @@ hunter22
 hunt$(printf '\002')er22
 #secret delete
 hunter22"
-[ "$(grep -c '^#secret deleted\.$' "$tmp/out")" -eq 2 ] \
+[ "$(grep -c '^#secret deleted$' "$tmp/out")" -eq 2 ] \
     || fail 'expected both secrets to be deleted'
 
 cx8=$(printf '\0308\r')
@@ -929,12 +929,12 @@ r22${cx8e}thumbs up
 
 #secret"
 # the input line, erased with CR and ESC [ K, is before the messages
-grep -q '#secret number 1 added\.$' "$tmp/out" \
+grep -q '#secret number 1 added$' "$tmp/out" \
     || fail 'expected the secret added'
-[ "$(grep -c '#no such secret\.$' "$tmp/out")" -eq 2 ] \
+[ "$(grep -c '#no such secret$' "$tmp/out")" -eq 2 ] \
     || fail 'expected two secrets not found'
-grep -q '#secret deleted\.$' "$tmp/out" || fail 'expected the secret deleted'
-has '#no secrets.'
+grep -q '#secret deleted$' "$tmp/out" || fail 'expected the secret deleted'
+has '#no secrets'
 
 run '#secret: C-g cancels, and a short secret is added with a warning' \
     "#secret add
@@ -942,7 +942,7 @@ hunt$(printf '\007')
 #secret add
 abcd
 #secret"
-has '#secret: cancelled.'
+has '#secret: cancelled'
 warning='#warning: a secret shorter than 8 bytes may match other text,'
 has "$warning and is easy to find from its hash"
 has '#1: 4 bytes'
@@ -968,14 +968,14 @@ hunter22
 #secret delete x
 #secret nosuch
 #secret =0123'
-has '#secret already kept.'
-has '#secret too short: at least 4 bytes.'
-has '#secret: cancelled.'
-has '#no such secret.'
-has '#secret deleted.'
-has '#no secrets.'
-has '#no secret 2.'
-has '#secret 1 deleted.'
+has '#secret already kept'
+has '#secret too short: at least 4 bytes'
+has '#secret: cancelled'
+has '#no such secret'
+has '#secret deleted'
+has '#no secrets'
+has '#no secret 2'
+has '#secret 1 deleted'
 has '#syntax: #secret [add|delete [<number>]|=<hash>]'
 has '#secret: invalid hash "0123"'
 
@@ -1014,7 +1014,7 @@ run '#group lists the aliases and actions of a group' '#alias hi@g1=#print hi
 has '#alias (disabled) hi@g1=#print hi'
 has '#action >-auto@g1 ZBLAM!=stand'
 lacks '#alias other@*=#print x'
-has '#no aliases or actions are in group nosuch.'
+has '#no aliases or actions are in group nosuch'
 
 run '#var takes an expression for the number, and spaces around =' \
     '#var @(-1*4) = 27
@@ -1060,7 +1060,7 @@ has '#new substitution: foo=bar'
 has '#substitute foo=bar'
 has 'a bar b bar'
 has '#deleting substitution: foo=bar'
-has '#no substitutions are defined.'
+has '#no substitutions are defined'
 
 run 'substitute show one' '#substitute foo=bar
 #substitute foo
@@ -1082,7 +1082,7 @@ has 'a T d'
 run 'substitute invalid patterns' '#substitute ^=z
 #substitute =z
 #substitute $&=z'
-has '#substitute must be non-empty.'
+has '#substitute must be non-empty'
 has '#error: two wildcards (& or $) may not be next to eachother'
 lacks '#new substitution: ^=z'
 
@@ -1099,7 +1099,7 @@ run 'substitute save and load' "#substitute foo=a\;b
 #substitute
 #load $tmp/cfg
 #substitute"
-has '#no substitutions are defined.'
+has '#no substitutions are defined'
 has '#substitute foo=a\;b'
 has '#substitute \^lit=c'
 has '#substitute ^beg= d'
@@ -1156,16 +1156,16 @@ has '<ESC>[1;38;5;208;48;2;32;32;32mfoo<ESC>[m <ESC>[3;9;48;5;22mbar<ESC>[m'
 run 'mark with an invalid color' '#mark foo=#ff00
 #mark foo=256
 #mark'
-has '#mark: "#ff00" is not a color: write #rrggbb in hex.'
-has '#mark: 256 is not a color: numbered colors go from 0 to 255.'
-has '#no markers are defined.'
+has '#mark: "#ff00" is not a color: write #rrggbb in hex'
+has '#mark: 256 is not a color: numbered colors go from 0 to 255'
+has '#no markers are defined'
 
 run 'hilite with an invalid attribute' '#hilite ?
 #hilite red blue
 #hilite purple'
-has '#hilite: "?" is not a style or a color.'
-has '#hilite: "blue" follows the color: write "on" before a background color.'
-has '#hilite: "purple" is not a style or a color.'
+has '#hilite: "?" is not a style or a color'
+has '#hilite: "blue" follows the color: write "on" before a background color'
+has '#hilite: "purple" is not a style or a color'
 has '#syntax: #hilite [input|messages] [<attribute>|off|default]'
 has '  example:  bold yellow on blue'
 
@@ -1569,10 +1569,10 @@ run '#while needs a parenthesis' '#while 1
 #while (
 #print (
 #while (@1<3) {#print (@1);#(\@1++)}'
-has '#while: #error: missing left parenthesis.'
-has '#while: #error: value expected.'
-has '#print: #error: value expected.'
-lacks '#while: #error: math stack underflow.'
+has '#while: #error: missing left parenthesis'
+has '#while: #error: value expected'
+has '#print: #error: value expected'
+lacks '#while: #error: math stack underflow'
 has '2'
 
 run '#var numbers' '#var @x=-5
@@ -1583,7 +1583,7 @@ run '#var numbers' '#var @x=-5
 #print (@z)'
 has '-5'
 has '0'
-has '#var: #error: operand or index out of range.'
+has '#var: #error: operand or index out of range'
 lacks '99999999999999999999'
 
 run 'walk sequences repeat a direction at most 1000 times' '#map 99999999999n
@@ -1595,7 +1595,7 @@ has '#map: 3e'
 run --bind 'rebind rejects an empty key sequence' \
     '#bind foo=bar' "$esc[20~" "#rebind foo =
 "
-has '#rebind: empty key sequence.'
+has '#rebind: empty key sequence'
 
 run '#rebindall rejects arguments other than --every' '#rebindall --all'
 has '#syntax: #rebindall [--every]'
@@ -1656,8 +1656,8 @@ has '#(@-50 = 7)'
 has '#(@9 = -3)'
 has '#($-50 = "b50")'
 has '#($9 = "n9")'
-has '#print: #error: operand or index out of range.'
-[ "$(grep -c '^#error: operand or index out of range\.$' "$tmp/out")" = 4 ] \
+has '#print: #error: operand or index out of range'
+[ "$(grep -c '^#error: operand or index out of range$' "$tmp/out")" = 4 ] \
     || fail 'expected 4 errors for @-51, @10, @-51 and $10'
 
 run 'nested aliases and actions have their own parameters' \
@@ -1724,10 +1724,10 @@ run 'repeating a text too many times is an error' \
 #print ("s=" + $s)
 #setvar mem=4096
 #print ("ab" * 4611686018427387904)'
-has '#print: #error: operand or index out of range.'
-has '#error: operand or index out of range.'
+has '#print: #error: operand or index out of range'
+has '#error: operand or index out of range'
 has 's=ab'
-has '#print: #error: text/string longer than limit, discarded.'
+has '#print: #error: text/string longer than limit, discarded'
 
 run 'dividing by zero is an error' \
     '#(@a = 7)
@@ -1736,7 +1736,7 @@ run 'dividing by zero is an error' \
 #print (7 / 0)
 #print (7 % 0)
 #print ("a=" + %@a)'
-[ "$(grep -c '#error: division by zero\.$' "$tmp/out")" = 4 ] \
+[ "$(grep -c '#error: division by zero$' "$tmp/out")" = 4 ] \
     || fail 'expected 4 errors for /=, %=, / and %'
 has 'a=7'
 
@@ -1752,7 +1752,7 @@ has '1'
 lacks '2'
 has '3'
 lacks '4'
-[ "$(grep -c '^#print: #error: math stack overflow\.$' "$tmp/out")" = 2 ] \
+[ "$(grep -c '^#print: #error: math stack overflow$' "$tmp/out")" = 2 ] \
     || fail 'expected 2 stack overflow errors'
 
 run '^^ gives 0 or 1' \
@@ -1769,9 +1769,9 @@ run 'digits of a number must be less than its base' \
 #print (#fffffffffffffffff)'
 has 'n 5 1295 255'
 has 'chained 25'
-[ "$(grep -c '^#print: #error: invalid digit in numeric value\.$' \
+[ "$(grep -c '^#print: #error: invalid digit in numeric value$' \
     "$tmp/out")" = 3 ] || fail 'expected 3 errors for invalid digits'
-[ "$(grep -c '^#print: #error: operand or index out of range\.$' \
+[ "$(grep -c '^#print: #error: operand or index out of range$' \
     "$tmp/out")" = 2 ] || fail 'expected 2 errors for too large numbers'
 
 run 'percent of a text too large for a number is an error' \
@@ -1779,7 +1779,7 @@ run 'percent of a text too large for a number is an error' \
 #print (%("99999999999999999999"))
 #print (%("-99999999999999999999"))'
 has 'n -12'
-[ "$(grep -c '^#print: #error: operand or index out of range\.$' \
+[ "$(grep -c '^#print: #error: operand or index out of range$' \
     "$tmp/out")" = 2 ] || fail 'expected 2 errors for too large numbers'
 
 run 'shifts lose the bits shifted out and keep the sign' \
@@ -1796,7 +1796,7 @@ has 'l 12 0 0'
 has 'r -4 -1 0'
 has 'v 0 -1'
 has 'b -1'
-[ "$(grep -c '#error: operand or index out of range\.$' "$tmp/out")" = 3 ] \
+[ "$(grep -c '#error: operand or index out of range$' "$tmp/out")" = 3 ] \
     || fail 'expected 3 errors for negative shifts'
 
 if [ "$(getconf LONG_BIT)" -eq 64 ]; then
@@ -1890,7 +1890,7 @@ lacks '#C-w now deletes back to the previous space; M-q puts the line in history
 run '#(expression) needs its closing parenthesis' '#(@1 = 1
 #(@1 = (2)
 #(@1 = 3;#print ("not run")'
-[ "$(grep -c '^#error: missing right parenthesis\.$' "$tmp/out")" -eq 3 ] \
+[ "$(grep -c '^#error: missing right parenthesis$' "$tmp/out")" -eq 3 ] \
     || fail 'expected three missing parentheses'
 lacks 'not run'
 
@@ -1906,14 +1906,14 @@ has '2'
 
 # the greeting has the attributes of the messages, as the warnings after it
 printf '#hilite messages bold\n' > "$tmp/.config/powwow/powwow.conf"
-run 'Type #help for help. is shown as a message' ''
-grep -Fq '<ESC>[1mType #help for help.' "$tmp/out" \
-    || fail 'expected Type #help for help. in the attributes of messages'
+run '#type #help for help is shown as a message' ''
+grep -Fq '<ESC>[1m#type #help for help' "$tmp/out" \
+    || fail 'expected #type #help for help in the attributes of messages'
 no_hilite
 # but not with a definition file
 printf '#alias greet=1\n' > "$tmp/greet.pw"
 run --args "$tmp/greet.pw" 'a definition file has no greeting' ''
-grep -Fq 'Type #help' "$tmp/out" && fail 'unexpected greeting'
+grep -Fq '#type #help' "$tmp/out" && fail 'unexpected greeting'
 
 # a session locks its definition file: another session of it warns, and
 # does not save it on exit unless the first has quit by then, but #save
@@ -2028,7 +2028,7 @@ grep -Fq '#option editor=from-session' "$tmp/list" \
     && fail 'expected the editor of the old file to be gone'
 grep -Fxq '#option pager=from-file' "$tmp/live.conf" \
     || fail 'expected the session not to save over the new file'
-grep -Fxq '#message highlighting is now on (user-wide default).' "$tmp/out" \
+grep -Fxq '#message highlighting is now on (user-wide default)' "$tmp/out" \
     || fail 'expected the #hilite of the new user-wide settings file'
 
 # "# " starts a comment, up to the next ;, typed, in a definition file and
@@ -2057,16 +2057,16 @@ run '#option info in a definition file takes effect at its end' \
     "#load $tmp/info.pw
 #option"
 lacks "#new alias in group '*': quiet=x"
-lacks '#option reprint is now on.'
-lacks '#option info is now on.'
-has '#settings loaded from file.'
+lacks '#option reprint is now on'
+lacks '#option info is now on'
+has '#settings loaded from file'
 joined | grep -q -e ' +info' || fail 'expected #option +info'
 printf '%s\n' '#savefile-version 9' '#reset bind' '#option +info' \
     '#option -info' > "$tmp/info.pw"
 run '#option -info after +info in a definition file' \
     "#load $tmp/info.pw
 #option"
-lacks '#settings loaded from file.'
+lacks '#settings loaded from file'
 joined | grep -q -e ' -info' || fail 'expected #option -info'
 
 # a key bound with its sequence replaces the key with that sequence
@@ -2096,7 +2096,7 @@ run '#reset bind resets one key' '#bind M-c ^[c=&upcase-word
 has '#default key binding: M-c ^[c=&capitalize-word'
 has '#default key binding: KP8 ^[Ox=n'
 has '#deleting key binding: foo ^[[20~=bar'
-has '#no key named "nosuch", and no default for it.'
+has '#no key named "nosuch", and no default for it'
 
 run '#reset bind --missing adds the default keys not bound' \
     '#bind C-x-8-Ret=
@@ -2108,7 +2108,7 @@ run '#reset bind --missing adds the default keys not bound' \
 #bind edit
 #bind'
 has '#default keys added: C-x-8-Ret, KP8'
-has '#no default keys are missing.'
+has '#no default keys are missing'
 has '#bind C-x-8-Ret ^X8^M=&insert-char'
 has '#bind M-c ^[c=&upcase-word'
 has '#bind foo ^[[20~=bar'
@@ -2276,7 +2276,7 @@ run '#hilite sets the attributes of messages and input, and saves them' \
 #option editor=vi
 #option
 #save $tmp/cfg"
-has '<ESC>[1m#no substitutions are defined.<ESC>[m'
+has '<ESC>[1m#no substitutions are defined<ESC>[m'
 has '<ESC>[1m#beep<ESC>[m'
 grep -q '^<ESC>\[1m#option +autoclear -autoprint .*<ESC>\[m$' "$tmp/out" \
     || fail 'expected #option to list the options as messages'
@@ -2411,7 +2411,7 @@ has "#invalid file name '$tmp/win/com1': 'com1' is a device on Windows"
 [ -z "$(ls -A "$tmp/win")" ] || fail "files written: $(ls -A "$tmp/win")"
 run 'a : in a file name without --windows' "#capture $tmp/win/c:
 #capture"
-has "#capture to '$tmp/win/c:' active, '#capture' ends."
+has "#capture to '$tmp/win/c:' active, '#capture' ends"
 [ -f "$tmp/win/c:" ] || fail "no file $tmp/win/c:"
 
 printf '#alias kept=yes\n' > "$tmp/groups.pw"
@@ -2549,7 +2549,7 @@ run 'Tab completes copyright, and the arguments of #quote and #ver' '' \
 #ver -	
 "
 has 'Public License instead of this License.'
-has '#normal mode.'
+has '#normal mode'
 grep -q '^Options: ' "$tmp/out" || fail "expected the options of #ver -v"
 
 run 'Tab completes the arguments of #delim, #option and #group' '' \
@@ -2560,7 +2560,7 @@ run 'Tab completes the arguments of #delim, #option and #group' '' \
 #group fi	of	
 "
 grep -aq '^#delim: "program" ' "$tmp/out" || fail "expected #delim program"
-has '#option autoprint is now on.'
+has '#option autoprint is now on'
 # keys read separately are drawn after moving the cursor where they go
 sed 's/<ESC>\[[0-9;]*H//g' "$tmp/out" | grep -aq 'fights off $' \
     || fail "expected #group fights off"
@@ -2602,7 +2602,7 @@ run 'Tab completes --telnet of #capture, and a file name after it' '' \
 #capture
 #capture 		$(printf '\025')
 "
-has "#end of telnet capture to '$tmp/tel/raw.txt'."
+has "#end of telnet capture to '$tmp/tel/raw.txt'"
 grep -q '^--telnet  ' "$tmp/out" || fail 'expected --telnet in the list'
 
 run '#capture --telnet starts and ends, and is one capture with #capture' \
@@ -2610,9 +2610,9 @@ run '#capture --telnet starts and ends, and is one capture with #capture' \
 #capture $tmp/tel/b
 #capture
 #capture --telnet"
-has "#telnet capture to '$tmp/tel/a' active, '#capture' ends."
-has '#capture already active.'
-has "#end of telnet capture to '$tmp/tel/a'."
+has "#telnet capture to '$tmp/tel/a' active, '#capture' ends"
+has '#capture already active'
+has "#end of telnet capture to '$tmp/tel/a'"
 has '#capture --telnet to what file?'
 [ -f "$tmp/tel/b" ] && fail "unexpected $tmp/tel/b"
 
@@ -2905,10 +2905,10 @@ run '#save and the end of #capture, #movie and #record name the file' \
 #record $tmp/rec
 #record"
 # file names in quotes, as ASCII, as the locale is not UTF-8
-has "#settings saved to '$tmp/defs.cfg'."
-has "#end of capture to '$tmp/cap'."
-has "#end of movie to '$tmp/mov'."
-has "#end of record to '$tmp/rec'."
+has "#settings saved to '$tmp/defs.cfg'"
+has "#end of capture to '$tmp/cap'"
+has "#end of movie to '$tmp/mov'"
+has "#end of record to '$tmp/rec'"
 
 long=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 run 'messages wrap before the words that do not fit' "#alias $long"
@@ -2916,7 +2916,7 @@ has '#unknown alias, cannot show:'
 has "#    \"$long\""
 
 run 'help on a command without an entry' '#help nosuchcommand'
-has '#no entry for "nosuchcommand" in the help file.'
+has '#no entry for "nosuchcommand" in the help file'
 
 run 'error message' '#connect test --no-tls 127.0.0.1 1'
 has '#cannot connect to 127.0.0.1:1: Connection refused'
@@ -3010,7 +3010,7 @@ if command -v openssl > /dev/null 2>&1 \
     kill $server 2>/dev/null
     wait $server 2>/dev/null
     if grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out"; then
-        all='#read all 20007 chars\.'
+        all='#read all 20007 chars'
         m="$all.*mud-prompt>.*$all.*mud-prompt>.*$all.*second-prompt>"
         m="$m.*next-prompt>"
         tr -d '\n' < "$tmp/out" \
@@ -3041,7 +3041,7 @@ if command -v tmux > /dev/null 2>&1 && [ -f "$tmp/cert.pem" ]; then
     tm send-keys -t t -l \
         "#connect main 127.0.0.1 $(cat "$tmp/port") --tls=no-verify"
     tm send-keys -t t Enter
-    tm_wait 'connected!'
+    tm_wait 'connected'
     if tm capture-pane -p -t t | grep -q '(TLS)'; then
         tm send-keys -t t -l '#request editor'
         tm send-keys -t t Enter
@@ -3140,7 +3140,7 @@ if [ -f "$tmp/cert.pem" ]; then
     kill $server 2>/dev/null
     wait $server 2>/dev/null
     if grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out"; then
-        has '#connection on "main" closed.'
+        has '#connection on "main" closed'
         [ $took -lt 5 ] || fail "#zap took $took s"
     fi
 fi
@@ -3461,7 +3461,7 @@ run --until 'next-prompt>' 'MCCP2: an MPI message longer than a read' \
 #connect main --no-tls 127.0.0.1 $(cat "$tmp/port")
 #request editor"
 wait $server 2>/dev/null
-has_text '#read all 20007 chars.'
+has_text '#read all 20007 chars'
 has_text 'next-prompt>'
 
 mccp_mud plain raw "$will" wait "$do_compress" start - text 'one\r\n' \
@@ -3475,11 +3475,11 @@ has two
 
 mccp_mud plain raw "$will" wait "$do_compress" start - \
     raw 'not compressed at all'
-run --until 'closed.' 'MCCP2: data that does not decompress' \
+run --until 'closed' 'MCCP2: data that does not decompress' \
     "#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
 wait $server 2>/dev/null
 has '#cannot decompress connection "main" (MCCP): incorrect header check'
-has '#connection on "main" closed.'
+has '#connection on "main" closed'
 
 mccp_mud plain raw "$will" wait "$do_compress" start - \
     text 'compressed line\r\n'
@@ -3557,7 +3557,7 @@ run --until 'uncompressed line' \
     "#action >c ^compressed line=#option -compress
 #connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
 wait $server 2>/dev/null
-has '#option compress is now off.'
+has '#option compress is now off'
 has 'uncompressed line'
 
 # turned on again, powwow asks the MUD that offered with DO, and it starts
@@ -3721,8 +3721,8 @@ run --args --windows '--windows: %NAME% in file names' \
 #save %POWWOW_TEST_DIR%/saved.pw
 #print <%POWWOW_TEST_UNSET%/x"
 has 'from the file'
-has "#end of capture to '$wtmp/cap.txt'."
-has "#settings saved to '$wtmp/saved.pw'."
+has "#end of capture to '$wtmp/cap.txt'"
+has "#settings saved to '$wtmp/saved.pw'"
 has "#print: #error opening '%POWWOW_TEST_UNSET%/x'"
 [ -e "$tmp/cap.txt" ] && [ -e "$tmp/saved.pw" ] \
     || fail 'expected the files in the directory of %POWWOW_TEST_DIR%'
@@ -3735,10 +3735,10 @@ export POWWOWDIR
 run --args --windows \
     '--windows: a backslash is a folder in the name of the definition file' \
     '#save a\b.pw'
-has "#settings saved to 'a\\b.pw'."
+has "#settings saved to 'a\\b.pw'"
 rm -rf 'a\b.pw' a
 run 'a backslash is part of the name of the definition file' '#save a\b.pw'
-has "#settings saved to '$tmp/pwdir/a\\b.pw'."
+has "#settings saved to '$tmp/pwdir/a\\b.pw'"
 unset POWWOWDIR
 
 run 'no %NAME% in file names without --windows' \
@@ -3754,7 +3754,7 @@ run 'marked prompt longer than the memory limit' "#setvar mem=4096
 #prompt >a ^xxx=#isprompt 3000
 #prompt >b rest=#print (\"after\")
 #emulate <$tmp/long"
-has '#error: text/string longer than limit, discarded.'
+has '#error: text/string longer than limit, discarded'
 grep -q 'after$' "$tmp/out" || fail 'the second #prompt did not run'
 
 # powwow alone in its session, as under "xterm -e powwow", has no shell
@@ -3771,7 +3771,7 @@ EOF
         'C-z says that powwow cannot be suspended without job control' \
         '' "$(printf '\032')"
     POWWOW=$powwow
-    has '#cannot suspend: powwow was not started by a shell with job control.'
+    has '#cannot suspend: powwow was not started by a shell with job control'
 fi
 
 # the fake MUDs below need python3 to run: on Windows, the python3 found
@@ -3866,7 +3866,7 @@ EOF
         printf '#secret add\nhunter22\n#option +reprint\n'
         printf '#prompt >p ^HP:=#isprompt\n'
         printf '#connect m --no-tls 127.0.0.1 %s\n' "$(cat "$tmp/port")"
-        wait_for 'connected!'
+        wait_for 'connected'
         printf 'x\rsay hunter22\rlook\r'
         wait_for 'Bye'
         printf '#quit\n'
@@ -4431,7 +4431,7 @@ def wait_until(done):
             return
         time.sleep(0.01)
 size(24, 80)
-wait_until(lambda: b'Type #help' in shown)
+wait_until(lambda: b'#type #help' in shown)
 os.write(fd, b'#connect m --no-tls 127.0.0.1 %d\n' % s.getsockname()[1])
 wait_until(lambda: b'Welcome' in shown)
 size(30, 100)
@@ -4515,7 +4515,7 @@ cat > "$tmp/server" <<'EOF'
 printf '\377\375\037'
 od -An -tu1 -N12 | tr -s ' ' | sed -e 's/^/#print got/' -e 's/ *$//'
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'window size for a connection that is not the main one' \
     "#spawn n sh $tmp/server"
 joined | grep -Eqx 'got 255 251 31 255 250 31( [0-9]+){4} 255 240' \
@@ -4529,7 +4529,7 @@ printf '\377\361'
 sleep 0.2
 printf '"b")\n'
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'unterminated line of a spawned command over a read without text' \
     "#spawn n sh $tmp/server"
 has 'ab'
@@ -4541,7 +4541,7 @@ printf '\377\375\052'
 od -An -tu1 -N7 | tr -s ' ' | sed -e 's/^/#print got/' -e 's/ *$//'
 printf '\377\372\052\002ISO-8859-1\377\360'
 EOF
-run --until '#connection on "n" closed.' 'a charset REQUEST after DO CHARSET' \
+run --until '#connection on "n" closed' 'a charset REQUEST after DO CHARSET' \
     "#spawn n sh $tmp/server"
 has 'got 255 251 42 255 250 42 1'
 has '#charset: iso-8859-1 (negotiated)'
@@ -4557,7 +4557,7 @@ while [ $i -lt 150 ]; do
 done
 printf '\377\360'
 EOF
-run --until '#connection on "n" closed.' 'suboption longer than the buffer' \
+run --until '#connection on "n" closed' 'suboption longer than the buffer' \
     "#spawn n sh $tmp/server"
 has '#charset: iso-8859-1 (negotiated)'
 
@@ -4773,7 +4773,7 @@ run --until '#killed' 'cancelling an editing session twice' \
 #help mark
 #cancel 4294967295; #cancel 4294967295; #cancel"
 has '#editing session 4294967295 already cancelled'
-has '#no editing sessions to cancel.'
+has '#no editing sessions to cancel'
 [ "$(grep -c '^#killed' "$tmp/out")" -eq 1 ] \
     || fail "expected the view to be killed once"
 
@@ -4794,7 +4794,7 @@ printf '\377\372\143\377\360'
 sleep 0.2
 touch "$1/done"
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'suboptions from two connections at the same time' \
     "#spawn n sh $tmp/server $tmp
 #spawn o sh $tmp/other $tmp"
@@ -4808,7 +4808,7 @@ printf '~$#EV24\ntitle\nline one\nline two\n'
 printf '#print after\n'
 EOF
 POWWOWPAGER='echo PAGER USED #'
-run --until '#connection on "n" closed.' '#option pager=- is no pager' \
+run --until '#connection on "n" closed' '#option pager=- is no pager' \
     "#option pager=-
 #spawn n sh $tmp/server
 ##n #request editor"
@@ -4817,7 +4817,7 @@ has 'line one'
 has 'line two'
 has 'after'
 POWWOWPAGER=-
-run --until '#connection on "n" closed.' '$POWWOWPAGER=- is no pager' \
+run --until '#connection on "n" closed' '$POWWOWPAGER=- is no pager' \
     "#spawn n sh $tmp/server
 ##n #request editor"
 POWWOWPAGER=cat
@@ -4829,7 +4829,7 @@ read -r identify
 printf '~$#EE\n#print one\n'
 printf '~$#EE4294967295\n#print two\n'
 EOF
-run --until '#connection on "n" closed.' 'MPI messages with a bad length' \
+run --until '#connection on "n" closed' 'MPI messages with a bad length' \
     "#spawn n sh $tmp/server
 ##n #request editor"
 [ "$(grep -c '^#warning: bad MPI message header$' "$tmp/out")" -eq 2 ] \
@@ -4880,7 +4880,7 @@ printf '~$#EV70006\ntitle\n'
 awk 'BEGIN { for (i = 0; i < 7000; ++i) printf "line %04d\n", i }'
 printf '#print after\n'
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'a text to view longer than #setvar editmem' \
     "#setvar editmem=65536
 #option pager=-
@@ -4896,7 +4896,7 @@ cat > "$tmp/server" <<'EOF'
 read -r identify
 printf '~$#EE100\nabc'
 EOF
-run --until '#connection on "n" closed.' 'MPI message cut short' \
+run --until '#connection on "n" closed' 'MPI message cut short' \
     "#spawn n sh $tmp/server
 ##n #request editor"
 has '#connection "n" closed in the middle of an MPI message'
@@ -4908,7 +4908,7 @@ printf '~$#EE100\n'
 sleep 0.2
 printf 'abc'
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'MPI message cut short after a part of its text' \
     "#spawn n sh $tmp/server
 ##n #request editor"
@@ -4965,7 +4965,7 @@ cat > "$tmp/server" <<'EOF'
 read -r identify
 printf 'x\n~$#EE1'
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'start of an MPI message header at the end of a connection' \
     "#spawn n sh $tmp/server
 ##n #request editor"
@@ -4979,15 +4979,15 @@ read -r identify
 printf 'x\n~$#EE14\nM5\ndescr\ntext\ny\n'
 cat > /dev/null
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'editing session start command closing its connection' \
     "#alias z=#zap n
 #option editor=&true
 #spawn n sh $tmp/server
 ##n #identify z"
-has '#connection on "n" closed.'
+has '#connection on "n" closed'
 
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     '#zap and #snoop take a name that Tab completed, with a space after it' \
     "#zap
 #spawn n sleep 5
@@ -4995,10 +4995,10 @@ run --until '#connection on "n" closed.' \
 #snoop n
 #zap n	
 "
-has '#zap: give the name of the connection to close; #connect lists them.'
-has '#connection n is now nonactive.'
-has '#connection n is now active.'
-has '#connection on "n" closed.'
+has '#zap: give the name of the connection to close; #connect lists them'
+has '#connection n is now nonactive'
+has '#connection n is now active'
+has '#connection on "n" closed'
 
 # the command run when an editing session starts closes the connection
 # that sent it, which ends the session
@@ -5023,7 +5023,7 @@ read -r identify
 printf '~$#EE14\nM5\ndescr\ntext\n#print ("left")\n'
 cat > /dev/null
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'editing session start command replacing its connection' \
     "#alias z={#zap n;#spawn n sleep 5}
 #option editor=&true
@@ -5037,7 +5037,7 @@ cat > "$tmp/server" <<'EOF'
 printf '#zap n\n#print ("left")\npart'
 sleep 5
 EOF
-run --until '#connection on "n" closed.' \
+run --until '#connection on "n" closed' \
     'command started by spawn closing its connection' \
     "#spawn n sh $tmp/server"
 lacks 'left'
@@ -5207,14 +5207,14 @@ run '#editsuffix: any suffix, but not a bad regexp' '#option +info
 #editsuffix'
 has '#new edit suffix: ^x=txt'
 grep -q '^#regexp error: ' "$tmp/out" || fail 'expected a regexp error'
-has '#editsuffix: the pattern must be non-empty.'
+has '#editsuffix: the pattern must be non-empty'
 has '#the following edit suffix is defined:'
 has '#editsuffix ^x=txt'
 
 run '#reset editsuffix' '#editsuffix ^Room=.room
 #reset editsuffix
 #editsuffix'
-has '#no edit suffixes are defined.'
+has '#no edit suffixes are defined'
 
 # every command must have a help entry with the syntax shown by #help, and
 # the manual must have it too, except for the commands it does not show

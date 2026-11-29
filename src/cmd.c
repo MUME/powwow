@@ -287,7 +287,7 @@ void cmd_add_command(cmdstruct *cmd)
      */
     for (cmdstruct *c = commands; c != NULL; c = c->next) {
         if (strcmp(cmd->name, c->name) == 0) {
-            message_printf("#error %s is already defined\n", c->name);
+            message_printf("#error: %s is already defined\n", c->name);
             return;
         }
     }
@@ -322,7 +322,7 @@ void cmd_add_command(cmdstruct *cmd)
         }
     }
 
-    message_printf("ERROR INSERTING COMMAND\n");
+    message_printf("#cannot insert the command\n");
 }
 
 /* Init the command listing, called from main */
@@ -719,7 +719,7 @@ static void cmd_help(char *arg)
     /* an exact match comes first: otherwise "in" would find "info" */
     if (!find_help_entry(f, line, BUFSIZE, arg, true)
         && !find_help_entry(f, line, BUFSIZE, arg, false)) {
-        wrap_printf("#no entry for \"%s\" in the help file.", arg);
+        wrap_printf("#no entry for \"%s\" in the help file", arg);
         fclose(f);
         return;
     }
@@ -855,7 +855,7 @@ static void cmd_shell(char *arg)
 {
     if (*arg == '\0') {
         if (opt_info) {
-            message_printf("#that's easy.\n");
+            message_printf("#that's easy\n");
         }
     } else {
         char *command = shell_command(arg, NULL);
@@ -872,7 +872,7 @@ static void cmd_shell(char *arg)
             errmsg("cannot run the shell");
         } else if (WIFSIGNALED(wstatus) && WTERMSIG(wstatus) == SIGINT) {
             /* stop a loop, as shells do */
-            message_printf("#interrupted.\n");
+            message_printf("#interrupted\n");
             error = USER_BREAK;
         }
     }
@@ -1070,7 +1070,7 @@ static void cmd_hilite(char *arg)
             h->own = true;
         }
     } else {
-        message_printf("#hilite: %s.\n", why);
+        message_printf("#hilite: %s\n", why);
         if (opt_info) {
             message_printf("#syntax: #hilite [input|messages]"
                            " [<attribute>|off|default]\n");
@@ -1084,11 +1084,11 @@ static void cmd_hilite(char *arg)
         return;
     const char *user = h->own ? "" : " (user-wide default)";
     if (messages) {
-        message_printf("#message highlighting is now %s%s.\n",
+        message_printf("#message highlighting is now %s%s\n",
                        attr_is_none(hilite_attr(h)) ? "off" : "on", user);
     } else {
         /* "on" in the input attribute, and then the message one again */
-        wrap_printf("#input highlighting is now %s%so%s%s%s%s.", msgattrend,
+        wrap_printf("#input highlighting is now %s%so%s%s%s%s", msgattrend,
                     edattrbeg, attr_is_none(hilite_attr(h)) ? "ff" : "n",
                     edattrend, msgattrbeg, user);
     }
@@ -1208,7 +1208,7 @@ static void cmd_host(char *arg)
 static void cmd_request(char *arg)
 {
     if (current_connection == NULL) {
-        message_printf("#not connected to a MUD!\n");
+        message_printf("#not connected to a MUD\n");
         return;
     }
     while (*(arg = skipspace(arg)) != '\0') {
@@ -1300,7 +1300,7 @@ static void cmd_in(char *arg)
         if (*arg != '\0')
             new_delaynode(name, arg, millisec);
         else {
-            wrap_printf("#cannot create delay label without a command.");
+            wrap_printf("#cannot create delay label without a command");
         }
     } else if (*p != NULL && millisec == 0) {
         if (opt_info) {
@@ -1418,7 +1418,7 @@ static void cmd_at(char *arg)
     else if (*arg != '\0')
         new_delaynode(name, arg, millisec);
     else {
-        wrap_printf("#cannot create delay label without a command.");
+        wrap_printf("#cannot create delay label without a command");
     }
 }
 
@@ -1435,7 +1435,7 @@ static void cmd_init(char *arg)
         } else {
             *initstr = '\0';
             if (opt_info) {
-                message_printf("#init cleared.\n");
+                message_printf("#init cleared\n");
             }
         }
     } else
@@ -1578,7 +1578,7 @@ static void cmd_prefix(char *arg)
 {
     strcpy(prefixstr, arg);
     if (opt_info) {
-        message_printf("#prefix %s.\n", *arg != '\0' ? "set" : "cleared");
+        message_printf("#prefix %s\n", *arg != '\0' ? "set" : "cleared");
     }
 }
 
@@ -1592,7 +1592,7 @@ static void cmd_quote(char *arg)
     else if (strcmp(arg, "off") == 0)
         verbatim = false;
     if (opt_info) {
-        message_printf("#%s mode.\n", verbatim ? "verbatim" : "normal");
+        message_printf("#%s mode\n", verbatim ? "verbatim" : "normal");
     }
 }
 
@@ -1634,7 +1634,7 @@ static void reset_usage(const char *arg)
     else
         wrap_printf("#reset: unknown list \"%s\", must specify one of:", arg);
     tty_puts(" action, alias, all, at, bind [<key>|--missing], editsuffix,"
-             " in, mark, prompt, substitute, var.\n");
+             " in, mark, prompt, substitute, var\n");
 }
 
 static void cmd_reset(char *arg)
@@ -1758,7 +1758,7 @@ static void cmd_stop(char *arg)
         dead_delays = dying;
     }
     if (opt_info) {
-        message_printf("#all delayed labels are now disabled.\n");
+        message_printf("#all delayed labels are now disabled\n");
     }
 }
 
@@ -2732,11 +2732,11 @@ static void cmd_capture(char *arg)
         fclose(*kinds[active].file);
         *kinds[active].file = NULL;
         if (opt_info) {
-            wrap_printf("#end of %s to " LQUOTE "%s" RQUOTE ".",
+            wrap_printf("#end of %s to " LQUOTE "%s" RQUOTE,
                         kinds[active].what, name);
         }
     } else if (active != nkinds) {
-        message_printf("#capture already active.\n");
+        message_printf("#capture already active\n");
     } else if (*arg == '\0') {
         wrap_printf("#capture %s to what file?", kinds[kind].option);
     } else {
@@ -2765,7 +2765,7 @@ static void cmd_capture(char *arg)
             snprintf(name, sizeof(name), "%s", file);
             if (opt_info) {
                 wrap_printf("#%s to " LQUOTE "%s" RQUOTE " active, "
-                            LQUOTE "#capture" RQUOTE " ends.",
+                            LQUOTE "#capture" RQUOTE " ends",
                             kinds[kind].what, file);
             }
         }
@@ -2784,14 +2784,14 @@ static void cmd_movie(char *arg)
             fclose(moviefile);
             moviefile = NULL;
             if (opt_info) {
-                wrap_printf("#end of movie to " LQUOTE "%s" RQUOTE ".", name);
+                wrap_printf("#end of movie to " LQUOTE "%s" RQUOTE, name);
             }
         } else {
             wrap_printf("#movie to what file?");
         }
     } else {
         if (moviefile != NULL) {
-            message_printf("#movie already active.\n");
+            message_printf("#movie already active\n");
         } else {
             char buf[BUFSIZE];
             const char *file = file_name(arg, buf, sizeof(buf));
@@ -2803,7 +2803,7 @@ static void cmd_movie(char *arg)
             } else {
                 if (opt_info) {
                     wrap_printf("#movie to " LQUOTE "%s" RQUOTE " active, "
-                                LQUOTE "#movie" RQUOTE " ends.", file);
+                                LQUOTE "#movie" RQUOTE " ends", file);
                 }
                 snprintf(name, sizeof(name), "%s", file);
                 update_now();
@@ -2825,14 +2825,14 @@ static void cmd_record(char *arg)
             fclose(recordfile);
             recordfile = NULL;
             if (opt_info) {
-                wrap_printf("#end of record to " LQUOTE "%s" RQUOTE ".", name);
+                wrap_printf("#end of record to " LQUOTE "%s" RQUOTE, name);
             }
         } else {
             wrap_printf("#record to what file?");
         }
     } else {
         if (recordfile != NULL) {
-            message_printf("#record already active.\n");
+            message_printf("#record already active\n");
         } else {
             char buf[BUFSIZE];
             const char *file = file_name(arg, buf, sizeof(buf));
@@ -2845,7 +2845,7 @@ static void cmd_record(char *arg)
                 snprintf(name, sizeof(name), "%s", file);
                 if (opt_info)
                     wrap_printf("#record to " LQUOTE "%s" RQUOTE " active, "
-                                LQUOTE "#record" RQUOTE " ends.", file);
+                                LQUOTE "#record" RQUOTE " ends", file);
             }
         }
     }
@@ -2858,7 +2858,7 @@ static void cmd_edit(char *arg)
             message_printf("# %s (%u)\n", sp->descr, sp->key);
         }
     } else {
-        message_printf("#no active editors.\n");
+        message_printf("#no active editors\n");
     }
 }
 
@@ -2876,7 +2876,7 @@ static void cmd_cancel(char *arg)
     if (*skipspace(end) != '\0') {
         message_printf("#syntax: #cancel [<number>]\n");
     } else if (edit_sess == NULL) {
-        message_printf("#no editing sessions to cancel.\n");
+        message_printf("#no editing sessions to cancel\n");
     } else if (end != arg) {
         editsess *sp = too_large ? NULL : edit_sess;
         while (sp != NULL && sp->key != key) {
@@ -2900,14 +2900,14 @@ static void cmd_cancel(char *arg)
             }
         }
         if (!cancelled) {
-            message_printf("#no editing sessions to cancel.\n");
+            message_printf("#no editing sessions to cancel\n");
         }
     }
 }
 
 static void cmd_net(char *arg)
 {
-    wrap_printf("#received from host: %ld chars, sent to host: %ld chars.",
+    wrap_printf("#received from host: %ld chars, sent to host: %ld chars",
                 received, sent);
 }
 
@@ -3010,7 +3010,7 @@ static void cmd_connect(char *arg)
                      tls >= 0 ? &tlsopt : &hostinfo.tlsopt,
                      (utf8 >= 0 ? utf8 : hostinfo.utf8) != 0);
         else {
-            message_printf("#connect: no host defined!\n"
+            message_printf("#connect: no host defined\n"
                            "#syntax: #connect"
                            " [<session-id> [<initstr>]] <host> <port>"
                            " [--tls[=<options>]|" NO_TLS_FLAG "]"
@@ -3075,10 +3075,10 @@ static void cmd_spawn(char *arg)
 static void cmd_speedwalk(char *arg)
 {
     bool save_speedwalk = opt_speedwalk;
-    message_printf("Executing speedwalk '%s'\n", arg);
+    message_printf("#executing speedwalk '%s'\n", arg);
     opt_speedwalk = true;
     if (!map_walk(skipspace(arg), false, false)) {
-        message_printf("Error executing speedwalk\n");
+        message_printf("#cannot execute the speedwalk\n");
     }
     opt_speedwalk = save_speedwalk;
 }
@@ -3089,14 +3089,14 @@ static void cmd_zap(char *arg)
     arg = strip_end(skipspace(arg));
     if (*arg == '\0') {
         message_printf("#zap: give the name of the connection to close;"
-                       " #connect lists them.\n");
+                       " #connect lists them\n");
     } else
         tcp_close(arg);
 }
 
 static void cmd_qui(char *arg)
 {
-    wrap_printf("#you have to write '#quit' - no less, to quit!");
+    wrap_printf("#you have to write '#quit' - no less, to quit");
 }
 
 static void cmd_quit(char *arg)
@@ -3847,7 +3847,7 @@ static bool option_auto_word(const char *word)
         if (options[i].global)
             config_changed();
         if (opt_info)
-            message_printf("#option %s is now auto: o%s.\n", options[i].name,
+            message_printf("#option %s is now auto: o%s\n", options[i].name,
                            *options[i].option ? "n" : "ff");
         return true;
     }
@@ -3939,7 +3939,7 @@ static void cmd_option(char *arg)
          * "#option info" alone was typed */
         if (mode != MODE_REP && *arg == '\0' && count == 1
             && (opt_info || (mode == MODE_TOGGLE && varp == &opt_info))) {
-            message_printf("#option %s is now o%s.\n",
+            message_printf("#option %s is now o%s\n",
                            options[i].name,
                            *varp ? "n" : "ff");
         }
@@ -3959,13 +3959,13 @@ static void cmd_file(char *arg)
             if (*arg != '\0') {
                 wrap_printf("#save-file set to " LQUOTE "%s" RQUOTE, deffile);
             } else {
-                wrap_printf("#save-file is now undefined.");
+                wrap_printf("#save-file is now undefined");
             }
         }
     } else if (*deffile != '\0') {
         fmt_next_edit("#file =%s", deffile);
     } else {
-        wrap_printf("#save-file not defined.");
+        wrap_printf("#save-file not defined");
     }
 }
 
@@ -3982,12 +3982,12 @@ static void cmd_save(char *arg)
             wrap_printf("#save-file set to " LQUOTE "%s" RQUOTE, deffile);
         }
     } else if (*deffile == '\0') {
-        wrap_printf("#save-file not defined.");
+        wrap_printf("#save-file not defined");
         return;
     }
 
     if (*deffile != '\0' && save_settings() > 0 && opt_info) {
-        wrap_printf("#settings saved to " LQUOTE "%s" RQUOTE ".", deffile);
+        wrap_printf("#settings saved to " LQUOTE "%s" RQUOTE, deffile);
     }
 }
 
@@ -4004,7 +4004,7 @@ static void cmd_load(char *arg)
             wrap_printf("#save-file set to " LQUOTE "%s" RQUOTE, deffile);
         }
     } else if (*deffile == '\0') {
-        wrap_printf("#save-file not defined.");
+        wrap_printf("#save-file not defined");
         return;
     }
 
@@ -4012,7 +4012,7 @@ static void cmd_load(char *arg)
 
     if (res > 0) {
         if (opt_info) {
-            wrap_printf("#settings loaded from file.");
+            wrap_printf("#settings loaded from file");
         }
     } else if (res < 0) {
         /* critical error */
@@ -4022,7 +4022,7 @@ static void cmd_load(char *arg)
         tty_add_walk_binds();
         limit_mem = DEFAULT_LIMIT_MEM;
         limit_editmem = DEFAULT_LIMIT_EDITMEM;
-        message_printf("#emergency loaded default settings.\n");
+        message_printf("#emergency loaded default settings\n");
     }
 }
 
@@ -4100,20 +4100,20 @@ void secret_entered(const char *s, size_t len)
     secret_mode = SECRET_NONE;
     input_label_end();
     if (len == 0) {
-        message_printf("#secret: cancelled.\n");
+        message_printf("#secret: cancelled\n");
     } else if (mode == SECRET_ADD) {
         if (len < SECRET_MIN_LEN) {
-            message_printf("#secret too short: at least %d bytes.\n",
+            message_printf("#secret too short: at least %d bytes\n",
                            SECRET_MIN_LEN);
         } else if (secret_find(s, len) >= 0) {
-            message_printf("#secret already kept.\n");
+            message_printf("#secret already kept\n");
         } else {
             struct secret_salt salt = secret_new_salt();
             struct secret sec = secret_make(&salt, s, len);
             secret_add(&sec);
             purge_secrets();
             config_changed();
-            message_printf("#secret number %d added.\n", secret_count());
+            message_printf("#secret number %d added\n", secret_count());
             if (len < SECRET_WARN_LEN)
                 wrap_printf("#warning: a secret shorter than %d bytes may"
                             " match other text, and is easy to find from"
@@ -4122,11 +4122,11 @@ void secret_entered(const char *s, size_t len)
     } else {
         int i = secret_find(s, len);
         if (i < 0) {
-            message_printf("#no such secret.\n");
+            message_printf("#no such secret\n");
         } else {
             secret_delete(i);
             config_changed();
-            message_printf("#secret deleted.\n");
+            message_printf("#secret deleted\n");
         }
     }
 }
@@ -4142,7 +4142,7 @@ static void read_secret(int mode)
 static void list_secrets(void)
 {
     if (secret_count() == 0)
-        message_printf("#no secrets.\n");
+        message_printf("#no secrets\n");
     for (int i = 0; i < secret_count(); ++i)
         message_printf("#%d: %zu bytes\n", i + 1, secret_get(i)->len);
 }
@@ -4154,11 +4154,11 @@ static void delete_secret(const char *arg)
     if (end == arg || *skipspace(end) != '\0') {
         message_printf("#syntax: #secret [add|delete [<number>]|=<hash>]\n");
     } else if (n < 1 || n > secret_count()) {
-        message_printf("#no secret %s.\n", arg);
+        message_printf("#no secret %s\n", arg);
     } else {
         secret_delete((int)n - 1);
         config_changed();
-        message_printf("#secret %ld deleted.\n", n);
+        message_printf("#secret %ld deleted\n", n);
     }
 }
 
@@ -4179,7 +4179,7 @@ static void cmd_secret(char *arg)
         else if (secret_add(&sec)) {
             config_changed();
             if (opt_info)
-                message_printf("#new secret of %zu bytes.\n", sec.len);
+                message_printf("#new secret of %zu bytes\n", sec.len);
         }
     } else if (strcmp(word, "add") == 0 && *rest == '\0') {
         read_secret(SECRET_ADD);

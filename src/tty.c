@@ -473,10 +473,8 @@ void tty_bootstrap(bool terminal)
         break;
     case 0:
         fprintf(stderr,
-                "There is no entry for \"%s\" in the terminal data"
-                " base.\n", term);
-        fprintf(stderr,
-                "Please set your %s environment variable correctly.\n",
+                "no entry for \"%s\" in the terminal database;"
+                " set the %s environment variable correctly\n", term,
                 env_name("TERM", var, sizeof var));
         exit(1);
     default:
@@ -489,8 +487,8 @@ void tty_bootstrap(bool terminal)
                 *np->len += len;
         } else if (np->critic) {
             fprintf(stderr,
-                    "Your \"%s\" terminal is not powerful enough, missing"
-                    " \"%s\".\n", term, np->cap);
+                    "the \"%s\" terminal is not powerful enough,"
+                    " missing \"%s\"\n", term, np->cap);
             exit(1);
         }
     }
@@ -775,7 +773,7 @@ void tty_add_missing_binds(void)
     if (len > 0)
         message_wrap(WRAP_CONT, "#default keys added: %s", added);
     else
-        message_wrap(WRAP_CONT, "#no default keys are missing.");
+        message_wrap(WRAP_CONT, "#no default keys are missing");
 }
 
 /*
@@ -1772,7 +1770,8 @@ void tty_flush(void)
                 return;
             }
             if (errno != EAGAIN) {
-                fprintf(stderr, "Cannot write to tty: %s\n", strerror(errno));
+                fprintf(stderr, "cannot write to the terminal: %s\n",
+                        strerror(errno));
                 abort();
             }
             fd_set wfds;
@@ -1782,13 +1781,14 @@ void tty_flush(void)
                 r = select(tty_write_state.fd + 1, NULL, &wfds, NULL, NULL);
             } while (r < 0 && errno == EINTR);
             if (r <= 0) {
-                fprintf(stderr, "Cannot write to tty; select failed: %s\n",
+                fprintf(stderr, "cannot write to the terminal: select: %s\n",
                         r == 0 ? "returned zero" : strerror(errno));
                 abort();
             }
         }
         if (r < 0) {
-            fprintf(stderr, "Cannot write to tty: %s\n", strerror(errno));
+            fprintf(stderr, "cannot write to the terminal: %s\n",
+                    strerror(errno));
             abort();
         }
         n -= r;

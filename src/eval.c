@@ -258,7 +258,7 @@ static long random_below(long n)
 void print_error(enum eval_error err)
 {
     clear_input_line(true);
-    tty_message("#error: %s.\n", error_msg[err]);
+    tty_message("#error: %s\n", error_msg[err]);
 }
 
 static bool push_op(operator *op)

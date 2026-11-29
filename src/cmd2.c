@@ -55,12 +55,12 @@ static void show_alias(const aliasnode *p)
  */
 void show_aliases(void)
 {
-    message_printf("#%s alias%s defined%c\n",
+    message_printf("#%s alias%s defined%s\n",
                    sortedaliases != NULL ? "the following" : "no",
                    (sortedaliases != NULL && sortedaliases->snext == NULL
                     ? " is"
                     : "es are"),
-                   sortedaliases != NULL ? ':' : '.');
+                   sortedaliases != NULL ? ":" : "");
     for (aliasnode *p = sortedaliases; p != NULL; p = p->snext)
         show_alias(p);
 }
@@ -73,7 +73,7 @@ void show_aliases(void)
 static bool check_alias(char *name)
 {
     if (*name == '\0') {
-        message_printf("#illegal alias name: is empty!\n");
+        message_printf("#illegal alias name: is empty\n");
         error = INVALID_NAME_ERROR;
         return true;
     }
@@ -348,12 +348,12 @@ static void show_action(const actionnode *p)
  */
 void show_actions(void)
 {
-    message_printf("#%s action%s defined%c\n",
+    message_printf("#%s action%s defined%s\n",
                    actions != NULL ? "the following" : "no",
                    (actions != NULL && actions->next == NULL
                     ? " is"
                     : "s are"),
-                   actions != NULL ? ':' : '.');
+                   actions != NULL ? ":" : "");
     for (const actionnode *p = actions; p != NULL; p = p->next)
         show_action(p);
 }
@@ -376,7 +376,7 @@ void show_group(const char *group)
     for (const actionnode *p = actions; p != NULL; p = p->next)
         count += in_group(p->group, group) ? 1 : 0;
     if (count == 0) {
-        message_printf("#no aliases or actions are in group %s.\n", group);
+        message_printf("#no aliases or actions are in group %s\n", group);
         return;
     }
     message_printf("#the following %s in group %s:\n",
@@ -396,12 +396,12 @@ void show_group(const char *group)
  */
 void show_prompts(void)
 {
-    message_printf("#%s prompt%s defined%c\n",
+    message_printf("#%s prompt%s defined%s\n",
                    prompts != NULL ? "the following" : "no",
                    (prompts != NULL && prompts->next == NULL
                     ? " is"
                     : "s are"),
-                   prompts != NULL ? ':' : '.');
+                   prompts != NULL ? ":" : "");
     for (promptnode *p = prompts; p != NULL; p = p->next)
         tty_message("#prompt %c%c%s %s=%s\n",
                     action_chars[p->type],
@@ -543,7 +543,7 @@ void parse_action(char *str, bool onprompt)
             }
 
             if (*pattern == '\0') {
-                wrap_printf("#error: pattern of #%ss must be non-empty.",
+                wrap_printf("#error: pattern of #%ss must be non-empty",
                             ONPROMPT);
                 return;
             }
@@ -633,7 +633,7 @@ void parse_action(char *str, bool onprompt)
             if (np != NULL && *np != NULL) {
                 (*np)->active = sign == '+';
                 if (opt_info) {
-                    wrap_printf("#%s %c%s %s is now o%s.", ONPROMPT,
+                    wrap_printf("#%s %c%s %s is now o%s", ONPROMPT,
                                 action_chars[(*np)->type], label,
                                 (*np)->pattern, sign == '+' ? "n" : "ff");
                 }
@@ -646,8 +646,8 @@ void parse_action(char *str, bool onprompt)
         /* anonymous action, cannot be regexp */
 
         if (onprompt) {
-            message_printf("#anonymous prompts not supported.\n"
-                           "#please use labelled prompts.\n");
+            message_printf("#anonymous prompts not supported;"
+                           " use labelled prompts\n");
             return;
         }
 
@@ -733,12 +733,12 @@ char *attr_name(const struct attr *attr)
  */
 void show_marks(void)
 {
-    message_printf("#%s marker%s defined%c\n",
+    message_printf("#%s marker%s defined%s\n",
                    markers != NULL ? "the following" : "no",
                    (markers != NULL && markers->next == NULL
                     ? " is"
                     : "s are"),
-                   markers != NULL ? ':' : '.');
+                   markers != NULL ? ":" : "");
     for (marknode *p = markers; p != NULL; p = p->next)
         tty_message("#mark %s%s=%s\n", p->b.mbeg ? "^" : "",
                     p->b.pattern, attr_name(&p->attr));
@@ -750,7 +750,7 @@ void show_marks(void)
 void parse_mark(char *str)
 {
     if (*str == '=') {
-        message_printf("#marker must be non-empty.\n");
+        message_printf("#marker must be non-empty\n");
         return;
     }
     char *p = first_regular(str, '=');
@@ -803,7 +803,7 @@ void parse_mark(char *str)
         struct attr attr;
         char why[BUFSIZE];
         if (!attr_parse_why(p, &attr, why, sizeof(why))) {
-            message_printf("#mark: %s.\n", why);
+            message_printf("#mark: %s\n", why);
             error = SYNTAX_ERROR;
             if (opt_info)
                 show_attr_syntax();
@@ -844,12 +844,12 @@ void parse_mark(char *str)
  */
 void show_substitutions(void)
 {
-    message_printf("#%s substitution%s defined%c\n",
+    message_printf("#%s substitution%s defined%s\n",
                    substitutions != NULL ? "the following" : "no",
                    (substitutions != NULL && substitutions->next == NULL
                     ? " is"
                     : "s are"),
-                   substitutions != NULL ? ':' : '.');
+                   substitutions != NULL ? ":" : "");
 
     ptr *pbuf = NULL;
     for (substnode *p = substitutions; p != NULL; p = p->next) {
@@ -882,7 +882,7 @@ static void subst_info(const char *what, bool mbeg, char *pattern,
 void parse_substitute(char *str)
 {
     if (*str == '=') {
-        message_printf("#substitute must be non-empty.\n");
+        message_printf("#substitute must be non-empty\n");
         return;
     }
 
@@ -915,7 +915,7 @@ void parse_substitute(char *str)
     my_strncpy(pattern, str, BUFSIZE - 1);
     unescape(pattern);
     if (*pattern == '\0') {
-        message_printf("#substitute must be non-empty.\n");
+        message_printf("#substitute must be non-empty\n");
         return;
     }
 
@@ -1164,7 +1164,7 @@ static char *read_seq(char *name, int *len)
         /* the next key, waiting for it after a prefix such as C-x */
         int tmp = get_one_char(0);
         if (tmp < 0) {
-            tty_message("#unable to get key. Giving up.\n");
+            tty_message("#cannot get the key; giving up\n");
             return NULL;
         }
         seq[i++] = tmp;
@@ -1176,7 +1176,7 @@ static char *read_seq(char *name, int *len)
 
     tty_putc('\n');
     if (seq[0] >= ' ' && seq[0] <= '~') {
-        message_printf("#that is not a redefinable key.\n");
+        message_printf("#that is not a redefinable key\n");
         return NULL;
     }
     return seq;
@@ -1257,7 +1257,7 @@ void reset_bind(char *name)
     keynode **kp = lookup_key(name);
     if (d == NULL) {
         if (*kp == NULL) {
-            wrap_printf("#no key named \"%s\", and no default for it.", name);
+            wrap_printf("#no key named \"%s\", and no default for it", name);
         } else {
             show_single_bind("deleting key binding:", *kp);
             delete_keynode(kp);
@@ -1303,7 +1303,7 @@ void show_binds(bool edit)
         }
     }
     if (count == 0) {
-        message_printf("#no key bindings defined right now.\n");
+        message_printf("#no key bindings defined right now\n");
     }
 }
 
@@ -1464,7 +1464,7 @@ void parse_rebind(char *arg)
 {
     arg = skipspace(arg);
     if (*arg == '\0') {
-        message_printf("#rebind: missing key.\n");
+        message_printf("#rebind: missing key\n");
         return;
     }
 
@@ -1492,7 +1492,7 @@ void parse_rebind(char *arg)
     }
 
     if (seqlen == 0) {
-        message_printf("#rebind: empty key sequence.\n");
+        message_printf("#rebind: empty key sequence\n");
         return;
     }
 
@@ -1688,9 +1688,9 @@ void show_delays(void)
     int n = ((delays == NULL ? 0 : delays->next == NULL ? 1 : 2)
              + (dead_delays == NULL ? 0 : dead_delays->next == NULL ? 1 : 2));
 
-    message_printf("#%s delay label%s defined%c\n",
+    message_printf("#%s delay label%s defined%s\n",
                    n != 0 ? "the following" : "no",
-                   n == 1 ? " is" : "s are", n != 0 ? ':' : '.');
+                   n == 1 ? " is" : "s are", n != 0 ? ":" : "");
     for (delaynode *p = delays; p != NULL; p = p->next)
         show_delaynode(p, 0);
     for (delaynode *p = dead_delays; p != NULL; p = p->next)

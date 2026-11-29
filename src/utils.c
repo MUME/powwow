@@ -68,7 +68,7 @@ noreturn void fatal_out_of_memory(void)
         tty_putc('\n');
     tty_flush();
     fputs("#fatal error: out of memory\n", stderr);
-    tty_puts("#settings NOT saved to file.\n");
+    tty_puts("#settings NOT saved to file\n");
     tty_quit();
     exit(EXIT_FAILURE);
 }
@@ -1492,7 +1492,7 @@ char *split_first_word(char *dst, int dstlen, char *src)
 
 static void sig_pipe_handler(int signum)
 {
-    tty_printf("%s\n#broken pipe.\n", edattrend);
+    tty_printf("%s\n#broken pipe\n", edattrend);
 }
 
 /* a pipe that the signal handlers write to, to wake up select() */
@@ -1544,19 +1544,19 @@ static void sig_hup_handler(int signum)
 
 static noreturn void sig_term_handler(int signum)
 {
-    tty_printf("%s\n#termination signal.\n", edattrend);
+    tty_printf("%s\n#termination signal\n", edattrend);
     exit_powwow();
 }
 
 static void sig_intr_handler(int signum)
 {
     if (confirm) {
-        tty_printf("%s\n#interrupted.%s\n", edattrend, tty_clreoln);
+        tty_printf("%s\n#interrupted%s\n", edattrend, tty_clreoln);
         exit_powwow();
     }
 
     status(1);
-    message_wrap(WRAP_CONT, "%s\n#interrupted; press %s again to quit.%s",
+    message_wrap(WRAP_CONT, "%s\n#interrupted; press %s again to quit%s",
                  edattrend, tty_intr_key(), tty_clreoln);
     tty_flush(); /* in case we are not in mainlupe */
     confirm = true;
@@ -1593,7 +1593,7 @@ void suspend_powwow(int signum)
         tty_sig_winch_bottomhalf();  /* in case size changed meanwhile */
     } else {
         tty_printf("%s\n#cannot suspend: powwow was not started by a shell"
-                   " with job control.\n", edattrend);
+                   " with job control\n", edattrend);
     }
     status(1);
 }
@@ -1744,7 +1744,7 @@ void syserr(const char *msg)
             fprintf(stderr, "#fatal error: %s: %s\n", msg, strerror(err));
     }
 
-    message_wrap(WRAP_CONT, "#settings NOT saved to file.");
+    message_wrap(WRAP_CONT, "#settings NOT saved to file");
 
     tty_quit();
     exit(1);
@@ -2364,7 +2364,7 @@ static const struct attr *deffile_hilite(const struct hilite *h, bool split)
 int save_settings(void)
 {
     if (real_error()) {
-        message_printf("#will not save after an error!\n");
+        message_printf("#will not save after an error\n");
         return -1;
     }
     error = NO_ERROR;

@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
     }
     FILE *f = fopen(argv[1], "r");
     if (f == NULL) {
-        fprintf(stderr, "unable to open %s\n", argv[1]);
+        fprintf(stderr, "cannot open %s\n", argv[1]);
         exit(0);
     }
 

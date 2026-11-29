@@ -609,7 +609,7 @@ int main(int argc, char **argv)
 #endif
 
     if (setlocale(LC_ALL, "") == NULL)
-        fprintf(stderr, "Failed setlocale(LC_ALL, \"\")\n");
+        fprintf(stderr, "setlocale(LC_ALL, \"\") failed\n");
 
     const char *cmdline_config = NULL;  /* the file of --config=FILE */
     bool no_config = false;             /* --no-config given */
@@ -933,7 +933,7 @@ int main(int argc, char **argv)
         tty_gotoxy(col0, line0);
     } else {
         tty_gotoxy(col0, line0 - 1);
-        tty_message("Type #help for help.\n");
+        tty_message("#type #help for help\n");
     }
 
     session_started = true;
@@ -2732,7 +2732,7 @@ static void run_instruction(char *line, bool silent, bool subs,
         if (*arg == '\0') {
             if (current_connection->spawn) {
                 error = OUT_RANGE_ERROR;
-                wrap_printf("#only MUD connections can be default ones!");
+                wrap_printf("#only MUD connections can be default ones");
             } else {
                 /* set it as main connection */
                 tcp_set_main(current_connection);

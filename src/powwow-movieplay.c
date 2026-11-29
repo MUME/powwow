@@ -37,19 +37,19 @@ int main(int argc, char *argv[])
         if (opt == 'a') {
             play = false;
         } else {
-            fprintf(stderr, "Usage: %s [-a] [infile [outfile]]\n", argv[0]);
+            fprintf(stderr, "usage: %s [-a] [infile [outfile]]\n", argv[0]);
             return 1;
         }
     }
     if (argc - optind > 2) {
-        fprintf(stderr, "Usage: %s [-a] [infile [outfile]]\n", argv[0]);
+        fprintf(stderr, "usage: %s [-a] [infile [outfile]]\n", argv[0]);
         return 1;
     }
     FILE *infile = stdin;
     if (optind < argc) {
         infile = fopen(argv[optind], "rb");
         if (infile == NULL) {
-            fprintf(stderr, "Error opening input file \"%s\"\n",
+            fprintf(stderr, "cannot open input file \"%s\"\n",
                     argv[optind]);
             return 1;
         }
@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
     if (optind + 1 < argc) {
         outfile = fopen(argv[optind + 1], "wb");
         if (outfile == NULL) {
-            fprintf(stderr, "Error opening output file \"%s\"\n",
+            fprintf(stderr, "cannot open output file \"%s\"\n",
                     argv[optind + 1]);
             return 1;
         }
@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
         } else if (strncmp(buf, "prompt ", 7) == 0) {
             fprintf(outfile, "%s", buf + 7);
         } else {
-            fprintf(stderr, "Syntax error in line:\n%s\n", buf);
+            fprintf(stderr, "syntax error in line:\n%s\n", buf);
             free(buf);
             return 1;
         }
@@ -89,7 +89,7 @@ int main(int argc, char *argv[])
         fprintf(outfile, "\n");
         return 0;
     } else {
-        fprintf(stderr, "Error reading file\n");
+        fprintf(stderr, "cannot read the file\n");
         return 1;
     }
 }

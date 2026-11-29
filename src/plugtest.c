@@ -24,7 +24,7 @@ static cmdstruct mycommand = {
 /* found using dlsym(), so it cannot be static */
 void powwow_init(void)
 {
-    tty_printf("Init plugtest.so!\n");
+    tty_printf("#plugtest.so initialized\n");
 
     cmd_add_command(&mycommand);
 }

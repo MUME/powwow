@@ -58,6 +58,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
   for both.
 * By default, typed text is `bold` and the messages of powwow are
   `italic Blue`.
+* Messages of powwow start in lowercase and end without a period or an
+  exclamation mark, such as `#type #help for help`; a semicolon joins
+  two parts of one.
 * powwow starts without the notice of the warranty and the license,
   which `#help warranty` and `#help copyright` show.
 * `#setvar <name>=default` sets `buffer`, `editmem`, `lines` and `mem`

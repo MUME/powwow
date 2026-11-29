@@ -715,7 +715,7 @@ static int tcp_connect(const char *addr, int port, const char *protocol)
         return -1;
     }
 
-    tty_message("connected!\n");
+    tty_message("connected\n");
 
     return newtcp_fd;
 }
@@ -1265,7 +1265,7 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
             } else {
                 /* problem! I haven't the foggiest idea of what to do here.
                  * I'll just ignore it and hope it goes away. */
-                wrap_printf("#telnet: got IAC <%d> instead of IAC SE!",
+                wrap_printf("#telnet: got IAC <%d> instead of IAC SE",
                             (int)*s);
                 state = old_state;
             }
@@ -1416,8 +1416,8 @@ static connsess *output_connection; /* to which socket buffer should be sent */
 
 static void warn_no_output(void)
 {
-    wrap_printf("#no open connections. Use '#connect <host> <port>' to "
-                "open a connection.");
+    wrap_printf("#no open connections; use '#connect <host> <port>' to "
+                "open a connection");
 }
 
 /*
@@ -1603,9 +1603,9 @@ connsess *tcp_find_connection(const char *id)
 void tcp_show(void)
 {
     int count = tcp_count + tcp_attachcount;
-    message_printf("#%s connection%s opened%c\n",
-                   count != 0 ? "The following" : "No",
-                   count == 1 ? " is" : "s are", count != 0 ? ':' : '.');
+    message_printf("#%s connection%s opened%s\n",
+                   count != 0 ? "the following" : "no",
+                   count == 1 ? " is" : "s are", count != 0 ? ":" : "");
 
     /* the ids padded with spaces to the longest, to align what follows */
     int id_width = 0;
@@ -1702,11 +1702,11 @@ bool tcp_open(const char *id, char *initstring, const char *host,
               int port, const struct tls_options *tlsopt, bool utf8)
 {
     if (tcp_count + tcp_attachcount >= MAX_CONNECTS) {
-        message_printf("#too many open connections.\n");
+        message_printf("#too many open connections\n");
         return false;
     }
     if (tcp_find_connection(id) != NULL) {
-        wrap_printf("#connection \"%s\" already open.", id);
+        wrap_printf("#connection \"%s\" already open", id);
         return false;
     }
 
@@ -1838,14 +1838,14 @@ void tcp_close(const char *id)
 
     abort_edit_fd(conn);
 
-    message_wrap(WRAP_CONT, "#connection on \"%s\" closed.", conn->id);
+    message_wrap(WRAP_CONT, "#connection on \"%s\" closed", conn->id);
 
     if (conn == main_connection) { /* main connection closed */
         if (tcp_count == 1) { /* was last connection */
             if (opt_exit)
                 exit_powwow();
             message_wrap(WRAP_CONT,
-                         "#no connections left. Type #quit to quit.");
+                         "#no connections left; type #quit to quit");
             main_connection = NULL;
             current_connection = NULL;
         } else {
@@ -1860,8 +1860,8 @@ void tcp_close(const char *id)
                 break;
             }
             if (conn == main_connection) {
-                tty_message("#PANIC! internal error in tcp_close()\n"
-                            "Quitting.\n");
+                tty_message("#panic: internal error in tcp_close();"
+                            " quitting\n");
                 syserr(NULL);
             }
         }
@@ -1935,7 +1935,7 @@ void tcp_togglesnoop(const char *id)
     if (conn != NULL) {
         conn->active = !conn->active;
         if (opt_info) {
-            message_printf("#connection %s is now %sactive.\n",
+            message_printf("#connection %s is now %sactive\n",
                            conn->id, conn->active ? "" : "non");
         }
     } else {
@@ -1946,7 +1946,7 @@ void tcp_togglesnoop(const char *id)
 void tcp_spawn(const char *id, char *cmd)
 {
     if (tcp_find_connection(id) != NULL) {
-        wrap_printf("#connection \"%s\" already open.", id);
+        wrap_printf("#connection \"%s\" already open", id);
         return;
     }
     int sockets[2];

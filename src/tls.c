@@ -176,7 +176,7 @@ static int cert_verify_callback(gnutls_session_t session)
     int rc = gnutls_certificate_verify_peers(
         session, data, sizeof data / sizeof data[0], &cert_status);
     if (rc == GNUTLS_E_NO_CERTIFICATE_FOUND) {
-        message_printf("#peer did not send any certificate.\n");
+        message_printf("#peer did not send any certificate\n");
         return -1;
     }
     if (rc < 0) {
@@ -354,7 +354,7 @@ bool parse_tls_flag(struct tls_options *dst, const char **argp,
 
 #else  /* ! USE_TLS */
 
-    wrap_printf("%s is not supported in this version of powwow.", f_tls);
+    wrap_printf("#%s is not supported in this version of powwow", f_tls);
     return true;
 
 #endif /* ! USE_TLS */
