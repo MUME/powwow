@@ -1150,7 +1150,7 @@ See "Attributes: colors and other highlighting" below for more syntax.
 ### Capture output to file
 
 ```
-#capture [[--telnet|--pcap] [>]<filename>]
+#capture [[--telnet|--pcap|--pcap-raw] [>]<filename>]
 ```
 
 This captures all output from the main MUD connection and your typed
@@ -1188,6 +1188,9 @@ Look at it with a hex dump, such as `xxd`:
 
 With `--pcap`, the file also gets the bytes that powwow sends, in pcap
 format for Wireshark or tcpdump.
+With `--pcap-raw`, it gets the bytes from the MUD as powwow reads them,
+decrypted with TLS but still compressed with MCCP, and each read a
+packet, also those of MPI messages.
 
 ### Record typed commands to file
 

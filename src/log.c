@@ -35,6 +35,7 @@ vtime movie_last;                   /* time movie_file was last written */
 FILE *capturefile = NULL;           /* capture file or NULL */
 FILE *telnetfile = NULL;            /* #capture --telnet file or NULL */
 FILE *pcapfile = NULL;              /* #capture --pcap file or NULL */
+FILE *rawpcapfile = NULL;           /* #capture --pcap-raw file or NULL */
 FILE *moviefile = NULL;             /* movie file or NULL */
 FILE *recordfile = NULL;            /* record file or NULL */
 
@@ -364,7 +365,7 @@ static unsigned char *put_tag32(unsigned char *p, unsigned tag, uint32_t v)
 }
 
 /*
- * start the #capture --pcap file 'f', unless it has data already, as
+ * start the #capture --pcap or --pcap-raw file 'f', unless it has data already, as
  * when appending to it
  */
 void log_pcap_start(FILE *f)
@@ -410,13 +411,14 @@ static unsigned char *put_addr_tags(unsigned char *p, bool src,
 }
 
 /*
- * write to the #capture --pcap file the 'len' bytes at 'data', which
- * powwow sent to the MUD on socket 'fd' if 'to_mud', or else read from
- * it, as telnet packets between the addresses and ports of the socket
+ * write to the #capture --pcap or --pcap-raw file 'f', if not NULL, the
+ * 'len' bytes at 'data', which powwow sent to the MUD on socket 'fd' if
+ * 'to_mud', or else read from it, as telnet packets between the addresses
+ * and ports of the socket
  */
-void log_pcap(int fd, bool to_mud, const void *data, size_t len)
+void log_pcap(FILE *f, int fd, bool to_mud, const void *data, size_t len)
 {
-    if (pcapfile == NULL)
+    if (f == NULL)
         return;
 
     struct sockaddr_storage mud = { 0 }, user = { 0 };
@@ -445,9 +447,9 @@ void log_pcap(int fd, bool to_mud, const void *data, size_t len)
         const uint32_t record[] = {
             tv.tv_sec, tv.tv_usec, tagslen + n, tagslen + n
         };
-        fwrite(record, sizeof record, 1, pcapfile);
-        fwrite(tags, 1, tagslen, pcapfile);
-        fwrite(s, 1, n, pcapfile);
+        fwrite(record, sizeof record, 1, f);
+        fwrite(tags, 1, tagslen, f);
+        fwrite(s, 1, n, f);
         s += n;
         len -= n;
     }

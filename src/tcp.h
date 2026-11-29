@@ -118,6 +118,9 @@ extern fd_set fdset;               /* set of descriptors to select() on */
 /* tcp_read() stores up to about this many bytes per byte read */
 #define TCP_READ_EXPANSION 3
 int tcp_read(connsess *conn, void *buffer, size_t maxsize);
+/* write to the #capture --pcap-raw file the 'len' bytes at 'buf' that
+ * the bottom layer of 'conn', TCP or TLS, read, if 'len' is positive */
+void tcp_log_read(const connsess *conn, const void *buf, ssize_t len);
 void tcp_raw_write(connsess *conn, const void *data, size_t len);
 void tcp_write_escape_iac(connsess *conn, const void *data, size_t len);
 void tcp_write_chars(connsess *conn, const char *data, size_t len);

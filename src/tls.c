@@ -118,6 +118,7 @@ static ssize_t tls_write(connsess *conn, const void *data, size_t len)
 static ssize_t tls_read(connsess *conn, void *data, size_t len)
 {
     ssize_t l = gnutls_record_recv(conn->tls->session, data, len);
+    tcp_log_read(conn, data, l);
     if (l < 0) {
         if (!gnutls_error_is_fatal(l)) {
             errno = EAGAIN;

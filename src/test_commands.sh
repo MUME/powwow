@@ -3486,6 +3486,43 @@ printf '\377\373V\377\372V\377\360compressed line\r\n' > "$tmp/expected"
 cmp -s "$tmp/telnet" "$tmp/expected" \
     || fail "unexpected bytes: $(od -c "$tmp/telnet")"
 
+mccp_mud plain raw "$will" wait "$do_compress" start - \
+    text 'compressed line\r\n'
+run --until 'compressed line' \
+    '#capture --pcap-raw writes the bytes before MCCP2 decompresses them' \
+    "#capture --pcap-raw $tmp/pcap
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+# the bytes of the records from the MUD at port $2 of the pcap file $1, as
+# one, must be WILL, SB, SE and the line compressed
+python3 -I - "$tmp/pcap" "$(cat "$tmp/port")" <<'EOF' \
+    || fail '#capture --pcap-raw: unexpected bytes'
+import struct, sys, zlib
+data = open(sys.argv[1], 'rb').read()
+mud = bytes([127, 0, 0, 1]), struct.pack('>I', int(sys.argv[2]))
+pos = 24
+got = b''
+while pos < len(data):
+    caplen = struct.unpack('<I', data[pos + 8:pos + 12])[0]
+    rec = data[pos + 16:pos + 16 + caplen]
+    pos += 16 + caplen
+    tags = {}
+    i = 0
+    while True:
+        tag, length = struct.unpack('>HH', rec[i:i + 4])
+        i += 4
+        if tag == 0:
+            break
+        tags[tag] = rec[i:i + length]
+        i += length
+    if (tags[20], tags[25]) == mud:
+        got += rec[i:]
+start = b'\xff\xfbV\xff\xfaV\xff\xf0'
+if (not got.startswith(start) or b'compressed line' in got
+        or zlib.decompressobj().decompress(got[len(start):]) != b'compressed line\r\n'):
+    sys.exit(repr(got))
+EOF
+
 if [ -f "$tmp/cert.pem" ]; then
     mccp_mud tls raw "$will" wait "$do_compress" start - \
         text 'compressed over TLS\r\n'

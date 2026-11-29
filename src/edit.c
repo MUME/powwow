@@ -1316,14 +1316,15 @@ static void complete_file(struct word_list *l, int arg, const char *args,
     closedir(d);
 }
 
-/* the argument of #capture: --telnet or --pcap, and a file name, after it
- * too */
+/* the argument of #capture: --telnet, --pcap or --pcap-raw, and a file
+ * name, after it too */
 static void complete_capture(struct word_list *l, int arg, const char *args,
                              const char *word)
 {
     if (arg == 0 && *args == '\0') {
         word_list_add(l, "--telnet");
         word_list_add(l, "--pcap");
+        word_list_add(l, "--pcap-raw");
     }
     complete_file(l, 0, "", word);
 }
@@ -1332,7 +1333,9 @@ static void complete_capture(struct word_list *l, int arg, const char *args,
  * 0 */
 static int capture_option_len(const char *s)
 {
-    static const char *const options[] = { "--telnet ", "--pcap " };
+    static const char *const options[] = {
+        "--telnet ", "--pcap ", "--pcap-raw "
+    };
     for (size_t i = 0; i < sizeof options / sizeof options[0]; ++i) {
         size_t len = strlen(options[i]);
         if (strncmp(s, options[i], len) == 0)

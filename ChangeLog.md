@@ -81,7 +81,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
   telnet commands, such as IAC GA after a prompt.
 * `#capture --pcap <file>` writes the bytes the MUD sends and those
   powwow sends, each read and write a packet with the time, for
-  Wireshark and tcpdump.
+  Wireshark and tcpdump; `#capture --pcap-raw <file>` the bytes from the
+  MUD as read, before MCCP decompresses them.
 * A telnet GA after a prompt ends it, so that text after it with no
   newline before it, such as MUME's prompt after the prompt of its
   pager, starts a line of its own, unless the MUD moves back with a

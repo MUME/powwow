@@ -2750,6 +2750,8 @@ void exit_powwow(void)
         fclose(telnetfile);
     if (pcapfile != NULL)
         fclose(pcapfile);
+    if (rawpcapfile != NULL)
+        fclose(rawpcapfile);
     if (recordfile != NULL)
         fclose(recordfile);
     if (moviefile != NULL)

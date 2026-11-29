@@ -119,7 +119,8 @@ static cmdstruct default_commands[] =
     C("cancel",     cmd_cancel,
       "[<number>]\tcancel editing session"),
     C("capture",    cmd_capture,
-      "[[--telnet|--pcap] [>]<filename>]\tbegin/end of capture to file"),
+      "[[--telnet|--pcap|--pcap-raw] [>]<filename>]\tbegin/end of capture to"
+      " file"),
     C("clear",      cmd_clear,
       "\tclear input line (use from spawned programs)"),
     C("connect",    cmd_connect,
@@ -2690,7 +2691,9 @@ static void cmd_capture(char *arg)
     strip_end(arg);        /* such as after Tab completion */
 
     /* --telnet: the bytes from the MUD, before the telnet protocol is
-     * interpreted; --pcap: those and the bytes sent to it, for Wireshark */
+     * interpreted; --pcap: those and the bytes sent to it, for Wireshark;
+     * --pcap-raw: as --pcap, with the bytes from the MUD as read, before
+     * MCCP decompresses them */
     static const struct {
         const char *option;
         const char *what;
@@ -2699,6 +2702,7 @@ static void cmd_capture(char *arg)
         { NULL,       "capture",        &capturefile },
         { "--telnet", "telnet capture", &telnetfile  },
         { "--pcap",   "pcap capture",   &pcapfile    },
+        { "--pcap-raw", "raw pcap capture", &rawpcapfile },
     };
     const size_t nkinds = sizeof kinds / sizeof kinds[0];
     size_t kind = 0;
@@ -2746,7 +2750,7 @@ static void cmd_capture(char *arg)
         const char *file = file_name(arg, buf, sizeof(buf));
         if (!file_name_allowed(file))
             return;
-        /* binary for --telnet and --pcap, where \r\n stays as it is on
+        /* binary for --telnet and the pcaps, where \r\n stays as it is on
          * Windows */
         bool binary = kind != 0;
         FILE *f = fopen(file, (binary
@@ -2756,7 +2760,7 @@ static void cmd_capture(char *arg)
             wrap_printf("#error writing file " LQUOTE "%s" RQUOTE, file);
         } else {
             *kinds[kind].file = f;
-            if (f == pcapfile)
+            if (f == pcapfile || f == rawpcapfile)
                 log_pcap_start(f);
             snprintf(name, sizeof(name), "%s", file);
             if (opt_info) {

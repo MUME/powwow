@@ -540,8 +540,10 @@ static ssize_t conn_write(connsess *conn, const void *data, size_t len)
     if (n > 0) {
         update_now();
         conn->last_sent = now;
-        if (conn == main_connection && !conn->spawn)
-            log_pcap(conn->fd, true, data, n);
+        if (conn == main_connection && !conn->spawn) {
+            log_pcap(pcapfile, conn->fd, true, data, n);
+            log_pcap(rawpcapfile, conn->fd, true, data, n);
+        }
     }
     return n;
 }
@@ -825,7 +827,7 @@ static void log_parsed(connsess *conn, const byte *from, const byte *to)
 {
     if (conn == main_connection && !conn->spawn && to > from) {
         log_telnet(from, to - from);
-        log_pcap(conn->fd, false, from, to - from);
+        log_pcap(pcapfile, conn->fd, false, from, to - from);
     }
 }
 
@@ -1648,9 +1650,17 @@ void tcp_set_main(connsess *conn)
     reprint_clear();
 }
 
+void tcp_log_read(const connsess *conn, const void *buf, ssize_t len)
+{
+    if (len > 0 && conn == main_connection && !conn->spawn)
+        log_pcap(rawpcapfile, conn->fd, false, buf, len);
+}
+
 static ssize_t tcp_conn_read(connsess *conn, void *buf, size_t count)
 {
-    return read(conn->fd, buf, count);
+    ssize_t l = read(conn->fd, buf, count);
+    tcp_log_read(conn, buf, l);
+    return l;
 }
 
 static ssize_t tcp_conn_write(connsess *conn, const void *buf,
