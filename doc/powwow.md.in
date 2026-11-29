@@ -66,9 +66,8 @@ and you will enter test-mode: you will be able to use internal commands
 but you will need to start a session manually
 (`#connect <host> <port>`) if you want to connect to a MUD.
 
-To solve the problem met in MUME, where you may have to try many
-different servers to connect to the game, a fourth syntax has been
-added:
+To connect to a MUD at another address than that of its definition
+file, such as another of its servers, a fourth syntax has been added:
 
 ```
 $ powwow definition-file netaddress portnumber
@@ -183,8 +182,9 @@ another one on macOS and elsewhere.
 - **Add** asks for what `#host` sets: the name of the MUD, which names
   its file, the address, the port, the character encoding, and whether
   to encrypt the connection (TLS) and verify the certificate of the
-  server. **MUME handshake** turns on `#option identify`, which tells
-  MUME that powwow edits texts locally.
+  server.
+  - **MUME handshake** turns on `#option identify`, which tells MUME
+    that powwow edits texts locally.
 - **Advanced…**, in Add and Edit, sets the on/off options of the MUD,
   and a keepalive of its own (see `#setvar keepalive`), or that of
   Settings. **Highlighting…** gives the MUD its own `#hilite input` and
@@ -2332,7 +2332,7 @@ Known internal variables are:
 
 - `editmem`: the maximum length of a text that the MUD sends to edit or
   view, and of an edited text, in bytes. The default is 16777216
-  (16 MB), as long as the longest text that MUME sends, and 0 (zero)
+  (16 MB), and 0 (zero)
   means no limit; other values must be from 65536 to 2147483647.
   Powwow cuts a longer text to view short, with a
   warning; it does not edit a longer text to edit, as the edited text
@@ -2594,7 +2594,7 @@ Examples:
 #action >+exp ^You have scored $1 exp={#print;#print ("You gained " +
 	( $1 - @-5) + " exp. points since last score"); #(@-5 = $1)}
 
-	(when you type 'info' in MUME, one of the lines you get is:
+	(when you type 'info' on a MUD, one of the lines you get may be:
 	 You have scored xxx exp. points ...
 	 The #action above intercepts this line, prints it, prints the
 	 difference between your current score and the contents of
@@ -3176,12 +3176,12 @@ finished or there is a continuation we still have to receive.
 is a prompt.
 
 An exception is a MUD that ends its prompts with the telnet command
-GA (go ahead), as MUME does: an incomplete line with a GA after it is
+GA (go ahead): an incomplete line with a GA after it is
 finished, so the text after it starts a line of its own, even with no
 newline before it, unless a backspace or a carriage return at the end
 of the prompt or the start of the text moves back to write over it, as
-MUME's spinning bar does, or the text starts by erasing the rest of
-the line of the prompt, with `ESC [ K`.
+a spinning bar does, or the text starts by erasing the rest of the line
+of the prompt, with `ESC [ K`.
 
 When powwow receives a line (either full or incomplete),
 its beginning part may be a prompt, so it matches `#prompts` on the line.
@@ -3217,8 +3217,8 @@ with `$` (which matches the 'end of line')
 
 Examples:
 
-On MUME the prompt starts with either `o` or `*` and finishes with `>`
-So the regexp pattern `^[o\*].*>` will match all prompts and nothing else
+Say the prompts of a MUD start with either `o` or `*` and finish with
+`>`. The regexp pattern `^[o\*].*>` will match all prompts and nothing else
 To do the same using normal patterns, one should use two patterns
 (and two `#prompts`): `^o&1>` and `^*&1>`
 
@@ -3227,7 +3227,7 @@ find which pattern (or patterns) will match all the possible prompts.
 If it also matches strings that are not prompts, care is required
 *not* to run `#isprompt` in such cases.
 
-Let's continue with the MUME example: using regexp patterns,
+Let's continue with that example: using regexp patterns,
 a correct `#prompt` is:
 
 ```
@@ -3241,7 +3241,7 @@ Also, `[^>]*>` is used instead of `.*>` to stop matching at the *first* `>`
 (regexp by default would match the longest text possible,
 stopping at the *last* `>` in the line)
 
-The `#prompt` above correctly matches every MUME prompt,
+The `#prompt` above correctly matches every such prompt,
 runs `#isprompt` -1 on it
 (which declares that the prompt is as long as `$1`
 since in regexp patterns `$1` is the whole match, it is a good choice)
@@ -3271,8 +3271,7 @@ which is obviously the correct length, as `$1` does not contain
 If the prompt is longer than a whole line, it may be drawn incorrectly
 and may interfere with the input line (yep, it's a bug).
 
-MUME players who happen to own a Valar+ character will find this
-useful too:
+If some prompts start with `+` instead, this is useful too:
 
 ```
 #prompt >default3 ^+&1>={#isprompt (2+.?$(1))}

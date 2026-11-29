@@ -737,7 +737,7 @@ Examples:
 
 #action >+exp ^You have scored $1 exp={#print;#print ("You gained " +
         %($1 - @-5) + " exp. points since last score"); #(@-5 = $1)}
-                (when you type ‘score’ in MUME, one of the lines you get is:
+                (when you type ‘score’ on a MUD, one of the lines may be:
                  You have scored xxx experience points ... )
 @warranty
                             NO WARRANTY
@@ -850,8 +850,8 @@ which powwow skips up to the next ‘;’ as any command. A command such as
 ‘# (@1=5)’ is an expression instead (see ‘#help #()’). ‘#save’ writes
 the definitions of a definition file without its comments.
 
-# connect to MUME
-#host mume.org 4242
+# connect to the MUD
+#host mud.example.org 4000
 @group
 #group [<name>] [on|off|list]
 
