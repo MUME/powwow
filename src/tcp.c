@@ -622,17 +622,19 @@ static void sendopt(connsess *conn, byte what, byte opt)
 }
 
 /*
- * #option compress turned off: ask the MUDs that may compress to stop;
- * each ends its stream, and what follows comes uncompressed
+ * #option compress turned on or off: ask the MUDs that offered to compress
+ * to start, or those that may compress to stop, each ending its stream
  */
-void tcp_compress_off(void)
+void tcp_compress_changed(void)
 {
     for (int i = 0; i < conn_max_index; ++i) {
         connsess *conn = &CONN_INDEX(i);
-        if (conn->id == NULL || !conn->mccp_do_sent)
+        if (conn->id == NULL || !conn->mccp_offered
+            || conn->mccp_do_sent == opt_compress)
             continue;
-        sendopt(conn, DONT, TELOPT_COMPRESS2);
-        conn->mccp_do_sent = false;
+        sendopt(conn, opt_compress ? DO : DONT, TELOPT_COMPRESS2);
+        conn->mccp_do_sent = opt_compress;
+        conn->mccp_asked = opt_compress;
     }
 }
 
@@ -1102,8 +1104,12 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 maybe_send_charset_request(conn);
                 break;
             case TELOPT_COMPRESS2:
-                /* MCCP2: the MUD may compress what it sends */
-                if (!opt_compress)
+                /* MCCP2: the MUD may compress what it sends; a WILL that
+                 * answers a DO gets no answer */
+                conn->mccp_offered = true;
+                if (conn->mccp_asked)
+                    conn->mccp_asked = false;
+                else if (!opt_compress)
                     sendopt(conn, DONT, *s);
                 else if (!conn->mccp_do_sent) {
                     sendopt(conn, DO, *s);
@@ -1136,10 +1142,12 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                 break;
             }
             if (*s == TELOPT_COMPRESS2) {
-                /* only acknowledge if it was enabled */
-                if (conn->mccp_do_sent)
+                /* only acknowledge if it was enabled, and not if it
+                 * refuses a DO */
+                if (conn->mccp_do_sent && !conn->mccp_asked)
                     sendopt(conn, DONT, *s);
                 conn->mccp_do_sent = false;
+                conn->mccp_asked = false;
                 state = old_state;
                 break;
             }
@@ -1237,13 +1245,14 @@ static int read_telnet(connsess *conn, void *buffer, size_t maxsize)
                        && conn->subopt[0] == TELOPT_COMPRESS2) {
                 /*
                  * MCCP2: the bytes after this SE, and those kept after a
-                 * GA, are compressed; they are read again through the
-                 * layer that decompresses, which main.c sees can read
+                 * GA, are compressed, even if the MUD started before it
+                 * got a DONT; they are read again through the layer that
+                 * decompresses, which main.c sees can read
                  */
 #ifdef TELOPTS
                 tty_printf("[got SB COMPRESS2]\n");
 #endif
-                if (conn->mccp_do_sent && conn->mccp == NULL) {
+                if (conn->mccp == NULL) {
                     keep_rest(conn, s + 1, i - 1);
                     i = 1;
                     mccp_start(conn, conn->rest, conn->restlen);
@@ -1878,7 +1887,9 @@ void tcp_close(const char *id)
     conn->new_environ = false;
     conn->environ_links = false;
     conn->telnet = false;
+    conn->mccp_offered = false;
     conn->mccp_do_sent = false;
+    conn->mccp_asked = false;
     conn->mccp_in = 0;
     conn->mccp_out = 0;
     conn->state = TELNET_NORMAL;
@@ -2000,7 +2011,9 @@ void tcp_spawn(const char *id, char *cmd)
     CONN_INDEX(i).environ_links = false;
     CONN_INDEX(i).telnet = false;
     CONN_INDEX(i).mccp = NULL;
+    CONN_INDEX(i).mccp_offered = false;
     CONN_INDEX(i).mccp_do_sent = false;
+    CONN_INDEX(i).mccp_asked = false;
     CONN_INDEX(i).mccp_in = 0;
     CONN_INDEX(i).mccp_out = 0;
     CONN_INDEX(i).state = TELNET_NORMAL;

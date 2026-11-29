@@ -67,7 +67,10 @@ typedef struct connsess {
     int port;                   /* port number of remote host */
     struct tls *tls;            /* NULL unless TLS in use */
     struct mccp *mccp;          /* NULL unless decompressing MCCP2 */
+    bool mccp_offered;          /* got WILL COMPRESS2 */
     bool mccp_do_sent;          /* sent DO COMPRESS2 */
+    bool mccp_asked;            /* sent DO COMPRESS2 first, for the
+                                 * answer of the MUD */
     unsigned long long mccp_in, mccp_out; /* bytes compressed and what they
                                  * inflated to, over all the streams */
     const struct io_fns *fns;
@@ -140,7 +143,7 @@ void tcp_togglesnoop(const char *id);
 void tcp_spawn(const char *id, char *cmd);
 int tcp_unIAC(char *buffer, int len);
 void tcp_links_changed(void);
-void tcp_compress_off(void);
+void tcp_compress_changed(void);
 
 #endif /* _TCP_H_ */
 

@@ -3932,8 +3932,8 @@ static void cmd_option(char *arg)
             reprint_clear();
         if (varp == &opt_links && mode != MODE_REP)
             tcp_links_changed();
-        if (varp == &opt_compress && mode != MODE_REP && !opt_compress)
-            tcp_compress_off();
+        if (varp == &opt_compress && mode != MODE_REP)
+            tcp_compress_changed();
 
         /* as above, but always print status if
          * "#option info" alone was typed */

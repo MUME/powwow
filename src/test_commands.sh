@@ -3335,6 +3335,7 @@ if tls == 'tls':
     ctx.load_cert_chain(cert, key)
     c = ctx.wrap_socket(c, server_side=True)
 got = b''
+seen = 0
 out = b''
 z = None
 bytewise = False
@@ -3364,13 +3365,16 @@ try:
             z = None
         elif kind == 'bytewise':
             bytewise = True
-        elif kind == 'wait':
+        elif kind in ('wait', 'again'):
+            # again: after what the last wait or again found
             push()
-            while data not in got:
+            start = seen if kind == 'again' else 0
+            while data not in got[start:]:
                 more = c.recv(4096)
                 if not more:
                     sys.exit(1)
                 got += more
+            seen = got.index(data, start) + len(data)
         elif kind == 'pause':
             push()
             time.sleep(float(arg))
@@ -3555,6 +3559,30 @@ run --until 'uncompressed line' \
 wait $server 2>/dev/null
 has '#option compress is now off.'
 has 'uncompressed line'
+
+# turned on again, powwow asks the MUD that offered with DO, and it starts
+# again; a MUD that refuses gets no DONT for its WONT
+mccp_mud plain raw "$will" wait "$do_compress" start - text 'one\r\n' \
+    wait '\377\376V' finish - raw '\377\374Vtwo\r\n' again "$do_compress" \
+    raw "$will" start - text 'three\r\n' again '\377\376V' finish - \
+    raw '\377\374Vfour\r\n' again "$do_compress" raw '\377\374Vfive\r\n'
+run --until 'five' '#option compress on again: DO, and the MUD compresses again' \
+    "#action >1 ^one=#option -compress
+#action >2 ^two={#option +compress;#connect}
+#action >3 ^three={#connect;#option -compress}
+#action >4 ^four=#option +compress
+#connect main --no-tls 127.0.0.1 $(cat "$tmp/port")"
+wait $server 2>/dev/null
+has_text 'three'
+has_text 'five'
+grep -q 'cannot decompress' "$tmp/out" && fail 'unexpected error'
+grep '##main' "$tmp/out" | grep -v '^#connect' > "$tmp/rows"
+sed -n 1p "$tmp/rows" | grep -q 'MCCP' && fail 'expected no MCCP before'
+sed -n 2p "$tmp/rows" | grep -q 'MCCP' || fail 'expected MCCP again'
+[ "$(grep -o "$(printf "$do_compress")" "$tmp/sent" | wc -l)" -eq 3 ] \
+    || fail "expected three DO COMPRESS2: $(od -c "$tmp/sent")"
+[ "$(grep -o "$(printf '\377\376V')" "$tmp/sent" | wc -l)" -eq 2 ] \
+    || fail "expected two DONT COMPRESS2: $(od -c "$tmp/sent")"
 
 # MUME stops on DONT without ending the stream, and sends WONT as it is,
 # also in the same read as compressed text, and a byte at a time
