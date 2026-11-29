@@ -49,6 +49,8 @@ PowwowDialog {
         { title: qsTr("Connection"), keepalive: true, options: [
             { name: "sendsize",
               text: qsTr("Send the window size on connecting") },
+            { name: "compress",
+              text: qsTr("Let the MUD compress what it sends (MCCP2)") },
             { name: "exit",
               text: qsTr("Quit powwow when the connection closes") },
         ] },
