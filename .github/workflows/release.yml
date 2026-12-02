@@ -1,9 +1,10 @@
 # build the source tarball, the disk image for macOS and the installer
 # for Windows, as make distcheck, make macos-dmg and make
-# windows-installer do (see README), and on a tag v<version> put them in
-# a draft release of it, with the version's section of ChangeLog.md as
-# its notes, to publish by hand; run by hand, from Actions, it builds
-# them only, to download from the run
+# windows-installer do (see README), and on a tag v<version> put them,
+# and SHA256SUMS with their SHA-256 digests, in a draft release of it,
+# with the version's section of ChangeLog.md as its notes, to publish by
+# hand; run by hand, from Actions, it makes them and SHA256SUMS only, to
+# download from the run
 
 name: release
 
@@ -151,8 +152,8 @@ jobs:
           path: powwow-*-setup.exe
           if-no-files-found: error
 
+  # SHA256SUMS, also by hand, and on a tag the draft release
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [source, macos, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -161,13 +162,25 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
+      # to check a download: sha256sum -c --ignore-missing SHA256SUMS, or
+      # shasum -a 256 -c --ignore-missing SHA256SUMS on macOS
+      - name: Make the digests
+        run: |
+          sha256sum powwow-*.tar.gz powwow-*.dmg powwow-*-setup.exe \
+              > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: SHA256SUMS
+          if-no-files-found: error
       # fails if the tag has a release already: to run it again, delete
       # the draft first
       - name: Make a draft release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \
               --draft --title "powwow ${GITHUB_REF_NAME#v}" \
               --notes-file notes.md powwow-*.tar.gz powwow-*.dmg \
-              powwow-*-setup.exe
+              powwow-*-setup.exe SHA256SUMS
