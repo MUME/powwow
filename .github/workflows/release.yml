@@ -3,8 +3,8 @@
 # windows-installer do (see README), and on a tag v<version> put them,
 # and SHA256SUMS with their SHA-256 digests, in a draft release of it,
 # with the version's section of ChangeLog.md as its notes, to publish by
-# hand; run by hand, from Actions, it makes them and SHA256SUMS only, to
-# download from the run
+# hand; run by hand, from Actions, it makes those picked and their
+# SHA256SUMS only, to download from the run
 
 name: release
 
@@ -12,6 +12,19 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      source:
+        description: The source tarball
+        type: boolean
+        default: true
+      macos:
+        description: The disk image for macOS
+        type: boolean
+        default: true
+      windows:
+        description: The installer for Windows
+        type: boolean
+        default: true
 
 env:
   # the Qt for MinGW of the launcher on Windows, as README installs it
@@ -53,6 +66,7 @@ jobs:
   # of its tree, passes make check, and installs and uninstalls
   source:
     needs: version
+    if: github.event_name == 'push' || inputs.source
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -75,6 +89,7 @@ jobs:
   # libraries of Homebrew, built for the macOS they are installed on
   macos:
     needs: version
+    if: github.event_name == 'push' || inputs.macos
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: '15.0'
@@ -99,6 +114,7 @@ jobs:
 
   windows:
     needs: version
+    if: github.event_name == 'push' || inputs.windows
     runs-on: windows-latest
     defaults:
       run:
@@ -152,9 +168,11 @@ jobs:
           path: powwow-*-setup.exe
           if-no-files-found: error
 
-  # SHA256SUMS, also by hand, and on a tag the draft release
+  # SHA256SUMS, also by hand, of the packages picked, and on a tag the
+  # draft release; after the builds that are not skipped, unless one fails
   release:
     needs: [source, macos, windows]
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -166,8 +184,13 @@ jobs:
       # shasum -a 256 -c --ignore-missing SHA256SUMS on macOS
       - name: Make the digests
         run: |
-          sha256sum powwow-*.tar.gz powwow-*.dmg powwow-*-setup.exe \
-              > SHA256SUMS
+          shopt -s nullglob
+          packages=(powwow-*.tar.gz powwow-*.dmg powwow-*-setup.exe)
+          if [ ${#packages[@]} -eq 0 ]; then
+              echo "::error::no package was picked"
+              exit 1
+          fi
+          sha256sum "${packages[@]}" > SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
           archive: false
