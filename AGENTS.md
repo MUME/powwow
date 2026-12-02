@@ -64,7 +64,8 @@ committed, understand it, and take responsibility for it as its author.
   highlighted, never with "A", "The" or similar. Put commands, options, file
   names and text that powwow prints in code, as in
   ``* `#option save`, on by default, saves the definition file on exit.``
-  Lines are at most 72 columns wide, as `make check` checks.
+  Lines are at most 72 columns wide, and code stays on one line, as
+  `make check` checks: wrap before `` `#option links` ``, not inside it.
 - **Release tags:** annotated, named `vX.Y.Z`, on the commit that bumps the
   version. The message is `powwow X.Y.Z`, a blank line, and what
   `doc/release-notes.sh X.Y.Z` prints. Create them with

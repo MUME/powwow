@@ -77,9 +77,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
   ones.
 * `#editsuffix` sets the suffix of the temporary file of a text the
   MUD sends to edit or view, which is named after it, from its title,
-  so that the editor can tell what it is: by default, `Edit mudlle
-  file` gives `.mud`, a file name at the end of the title, also in
-  quotes, its extension, such as `.sh`, and other titles `.txt`.
+  so that the editor can tell what it is: by default,
+  `Edit mudlle file` gives `.mud`, a file name at the end of the title,
+  also in quotes, its extension, such as `.sh`, and other titles `.txt`.
 * `#capture --telnet <file>` writes the bytes the MUD sends, with the
   telnet commands, such as IAC GA after a prompt.
 * `#capture --pcap <file>` writes the bytes the MUD sends and those
@@ -110,13 +110,13 @@ The user-visible changes in each release; those up to 1.3.2 are in
   Client Compression Protocol, also over TLS; `#option compress`, on by
   default, turns it off, and `#connect` lists the ratio of compression,
   such as `MCCP 4.2:1`.
-* Hyperlinks (OSC 8) from the MUD reach the terminal with `#option
-  links`, by default `links=auto`, on in terminals that seem to show
-  them, or turned on or off for all terminals; and only those to the
-  URL schemes of `#option link-schemes`, by default `https http
-  mailto`, with no user name before the host, never to `telnet`, and
-  with only a subject and a body for `mailto`; the text of any other
-  link is shown as plain text.
+* Hyperlinks (OSC 8) from the MUD reach the terminal with
+  `#option links`, by default `links=auto`, on in terminals that seem
+  to show them, or turned on or off for all terminals; and only those
+  to the URL schemes of `#option link-schemes`, by default
+  `https http mailto`, with no user name before the host, never to
+  `telnet`, and with only a subject and a body for `mailto`; the text
+  of any other link is shown as plain text.
 * Control strings from the MUD other than the titles of the window and
   hyperlinks, such as OSC 52, which writes to the clipboard, the
   queries of the terminal and the strings of `ESC P` and `ESC _`, are
