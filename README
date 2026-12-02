@@ -16,8 +16,10 @@ Files you should have received:
 	                    man/powwow.6.
 	doc/demo.powwow     A demonstrative definition file.
 	doc/README.follow   The ‘follow’ mini-program.
-	autogen.sh          Creates the configure script, which creates
-	                    the Makefiles for your system.
+	autogen.sh          In a git checkout: creates the configure
+	                    script and runs it (see COMPILING).
+	configure           In a release tarball: creates the Makefiles
+	                    for your system.
 	src/                The sources of powwow.
 	launcher/           The sources of the launcher (see LAUNCHER).
 	cygwin/             The Windows installer (see WINDOWS INSTALLER).
@@ -41,35 +43,40 @@ COMPILING
 	On Debian and Ubuntu, including WSL2, install the packages needed
 	to build powwow, and optionally PCRE2, with:
 
-	sudo apt install build-essential autoconf automake pkg-config \
+	sudo apt install build-essential pkg-config \
 	    libgnutls28-dev libncurses-dev zlib1g-dev
 	sudo apt install libpcre2-dev
 
 	On FreeBSD, where ncurses and zlib are part of the base system:
 
-	pkg install autoconf automake pkgconf gnutls
+	pkg install pkgconf gnutls
 	pkg install pcre2
 
 	On Cygwin, install these packages using its setup program:
 
-	setup-x86_64.exe -q -P gcc-core,make,autoconf,automake,pkg-config
+	setup-x86_64.exe -q -P gcc-core,make,pkg-config
 	setup-x86_64.exe -q -P libgnutls-devel,libncurses-devel,zlib-devel
 	setup-x86_64.exe -q -P libpcre2-devel
 
 	Powwow is built using GNU autoconf scripts, which detect the system
-	dependencies it needs and set the appropriate flags.  Run:
+	dependencies it needs and set the appropriate flags.  In a release
+	tarball, run:
+
+	./configure
+	make
+
+	In a git checkout, which has no ‘configure’ script, install
+	autoconf and automake as well (‘autoconf automake’ on Debian,
+	Ubuntu and FreeBSD, ‘autoconf,automake’ on Cygwin), and run:
 
 	./autogen.sh
 	make
 
-	‘autogen.sh’ creates the ‘configure’ script and runs it, with the
-	arguments given to it, such as ‘--disable-tls’.  ‘configure’ uses
-	‘pkg-config’, if installed, to find the libraries outside the
-	default paths, such as in ‘/usr/local’ on FreeBSD or in
-	‘/opt/homebrew’ on macOS.
-
-	A release tarball has the ‘configure’ script already: in it, run
-	‘./configure’ and ‘make’.
+	‘autogen.sh’ creates the ‘configure’ script and runs it with the
+	arguments given to it, so the options of ‘configure’ below, such
+	as ‘--disable-tls’, go to either.  ‘configure’ uses ‘pkg-config’,
+	if installed, to find the libraries outside the default paths,
+	such as in ‘/usr/local’ on FreeBSD or in ‘/opt/homebrew’ on macOS.
 
 	The powwow binary will run from any location, but there are some
 	settings set at compile time that will make more sense if you use
@@ -86,7 +93,7 @@ COMPILING
 	Also please include your system information (‘uname -a’, etc)
 
 	There are also some other options that may be turned on or off or
-	forced using configure.  Try ‘configure --help’ to see the full
+	forced using configure.  Try ‘./configure --help’ to see the full
 	list of compile-time configuration options.
 
 LAUNCHER
