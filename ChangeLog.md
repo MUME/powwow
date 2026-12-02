@@ -3,7 +3,7 @@
 The user-visible changes in each release; those up to 1.3.2 are in
 `ChangeLog.old`.
 
-## Changes from 1.3.2 to 2.0.0 (unreleased)
+## Changes from 1.3.2 to 2.0.0
 
 ### Launcher
 
