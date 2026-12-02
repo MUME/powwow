@@ -1,5 +1,5 @@
 
-			powwow 2.0.0 README
+			powwow 2.0.1-dev README
 
 Powwow is a client program intended mainly for playing MUDs.
 It implements (a subset of) the telnet protocol.
