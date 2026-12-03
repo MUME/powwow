@@ -1068,9 +1068,95 @@ static struct sgr_state sgr_stream, sgr_prompt;
 static bool sgr_dirty;
 
 /*
- * add marks to line. write in dst.  The end of a mark resets the
- * rendition, so after it comes that of the text from the MUD there, from
- * 'base', the rendition where the line starts
+ * the text of a line that marks match: that shown, without the escape
+ * sequences that change the colors or make a hyperlink, so that a mark
+ * matches across them; each of the others, which move the cursor or the
+ * like, is one ESC, which no pattern has, so that none matches across it
+ * other than with '&', as with \r or \b
+ */
+struct mark_text {
+    char *text;
+    int len;
+    int *start;                 /* where each byte of it starts in the */
+    int *end;                   /* line, and ends, for an ESC after the
+                                 * whole sequence */
+};
+
+/* the text of the 'len' bytes of the line at 'line' that marks match */
+static const struct mark_text *strip_escapes(const char *line, int len)
+{
+    static struct mark_text mt;
+    static int size = 0;
+    if (len + 1 > size) {
+        size = len + 1;
+        mt.text = xrealloc(mt.text, size);
+        mt.start = xrealloc(mt.start, size * sizeof(*mt.start));
+        mt.end = xrealloc(mt.end, size * sizeof(*mt.end));
+    }
+
+    enum esc_state state = ESC_TEXT;
+    int n = 0;
+    int seq = 0;                /* where the escape sequence started */
+    bool string = false;        /* and whether it is a control string */
+    for (int i = 0; i < len; ++i) {
+        enum esc_state was = state;
+        if (!esc_scan(&state, (unsigned char)line[i])) {
+            mt.text[n] = line[i];
+            mt.start[n] = i;
+            mt.end[n++] = i + 1;
+            continue;
+        }
+        if (was == ESC_TEXT) {
+            seq = i;
+            string = false;
+        }
+        if (state == ESC_STRING)
+            string = true;
+        if (state == ESC_TEXT && !string
+            && !(was == ESC_CSI && line[i] == 'm')) {
+            mt.text[n] = '\033';
+            mt.start[n] = seq;
+            mt.end[n++] = i + 1;
+        }
+    }
+    mt.text[n] = '\0';
+    mt.start[n] = len;
+    mt.len = n;
+    return &mt;
+}
+
+/*
+ * add the 'len' bytes of the line at 'line', the text of a mark that
+ * starts with 'begin', to dst; after each SGR sequence of the MUD in it,
+ * such as "ESC [ 0 ; 34 m", which may undo the mark's attributes, 'begin'
+ * again, so that they hold to the end of the mark
+ */
+static ptr *ptrmcat_mark(ptr *dst, const char *line, int len,
+                         const char *begin)
+{
+    enum esc_state state = ESC_TEXT;
+    int from = 0;
+    for (int i = 0; i < len; ++i) {
+        enum esc_state was = state;
+        esc_scan(&state, (unsigned char)line[i]);
+        if (was != ESC_CSI || state != ESC_TEXT || line[i] != 'm')
+            continue;
+        dst = ptrmcat(dst, line + from, i + 1 - from);
+        if (mem_error())
+            return dst;
+        dst = ptrmcat(dst, begin, strlen(begin));
+        if (mem_error())
+            return dst;
+        from = i + 1;
+    }
+    return ptrmcat(dst, line + from, len - from);
+}
+
+/*
+ * add marks to line. write in dst.  Marks match the text shown, so that
+ * one matches across a change of colors, which stays in the mark.  The end of a mark resets the rendition, so after it
+ * comes that of the text from the MUD there, from 'base', the rendition
+ * where the line starts
  */
 static ptr *ptrmaddmarks(ptr *dst, const char *line, int len,
                          const struct sgr_state *base)
@@ -1080,27 +1166,31 @@ static ptr *ptrmaddmarks(ptr *dst, const char *line, int len,
     if (line == NULL || len <= 0)
         return dst;
 
-    const char *const linestart = line;
+    const struct mark_text *mt = strip_escapes(line, len);
+    const char *text = mt->text;
 
     for (marknode *mp = markers; mp != NULL; mp = mp->next)
         mp->b.start = NULL;
 
-    const char *lineend = line + len;
+    /* where the matching is in the text, and the copying in the line */
+    const char *cur = text;
+    const char *textend = text + mt->len;
+    int done = 0;
     bool start = true;
     marknode *mfirst;
     do {
         mfirst = NULL;
         for (marknode *mp = markers; mp != NULL; mp = mp->next) {
             bool matched;
-            if (mp->b.start != NULL && mp->b.start >= line) {
+            if (mp->b.start != NULL && mp->b.start >= cur) {
                 matched = true;
             } else {
                 matched = ((!mp->b.mbeg || start)
-                           && match_outside_escapes(&mp->b, linestart, line));
+                           && match_mark_or_subst(&mp->b, cur));
                 if (!matched)
-                    mp->b.start = lineend;
+                    mp->b.start = textend;
             }
-            if (matched && mp->b.start < lineend
+            if (matched && mp->b.start < textend
                 && (mfirst == NULL || mp->b.start < mfirst->b.start))
                 mfirst = mp;
         }
@@ -1110,31 +1200,32 @@ static ptr *ptrmaddmarks(ptr *dst, const char *line, int len,
             char begin[ATTR_SGR_MAX], end[ATTR_SGR_MAX];
             attr_string(&mfirst->attr, begin, end);
 
+            /* in the line, the mark starts at its first character and
+             * ends after its last, with the escape sequences between */
             assert(mfirst->b.start != NULL);
-            int matchlen = mfirst->b.start - line;
-            dst = ptrmcat(dst, line, matchlen);
+            int first = mt->start[mfirst->b.start - text];
+            int last = (mfirst->b.end > mfirst->b.start
+                        ? mt->end[mfirst->b.end - 1 - text]
+                        : first);
+            cur = mfirst->b.end;
+
+            dst = ptrmcat(dst, line + done, first - done);
             if (mem_error())
                 break;
-            line += matchlen;
-            len -= matchlen;
-
             dst = ptrmcat(dst, begin, strlen(begin));
             if (mem_error())
                 break;
-
-            matchlen = mfirst->b.end - mfirst->b.start;
-            dst = ptrmcat(dst, line, matchlen);
+            dst = ptrmcat_mark(dst, line + first, last - first, begin);
             if (mem_error())
                 break;
-            line += matchlen;
-            len -= matchlen;
+            done = last;
 
             dst = ptrmcat(dst, end, strlen(end));
             if (mem_error())
                 break;
             if (end[0] != '\0') {
                 struct sgr_state st = *base;
-                sgr_apply(&st, linestart, line - linestart);
+                sgr_apply(&st, line, done);
                 dst = ptrmcat(dst, st.seq, st.len);
                 if (mem_error())
                     break;
@@ -1143,7 +1234,7 @@ static ptr *ptrmaddmarks(ptr *dst, const char *line, int len,
     } while (mfirst != NULL);
 
     if (!mem_error())
-        dst = ptrmcat(dst, line, len);
+        dst = ptrmcat(dst, line + done, len - done);
 
     return dst;
 }

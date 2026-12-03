@@ -116,7 +116,9 @@ var             clear all variables
 
 Highlight text in your output, if your terminal supports it.
 In the text, ‘$’ matches a single word and ‘&’ matches any string, and
-a leading ‘^’ matches only at the beginning of a line.
+a leading ‘^’ matches only at the beginning of a line. The text matched
+is that shown, across changes of color by the MUD, which stay in the
+marked text under the attribute.
 
 An attribute is zero or more styles, then a foreground color, then
 ‘on’ and a background color. Each part is optional.

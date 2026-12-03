@@ -1163,6 +1163,28 @@ run 'a mark puts the colors of the text back after it' '#mark foo=red
 #print ("\033[32ma foo b\033[m")'
 has '<ESC>[32ma <ESC>[31mfoo<ESC>[m<ESC>[32m b<ESC>[m'
 
+run 'a mark matches across colors, which stay in it' '#mark oba=bold
+#print ("foo\033[34mbar\033[mfrotz")'
+has 'fo<ESC>[1mo<ESC>[34m<ESC>[1mba<ESC>[m<ESC>[34mr<ESC>[mfrotz'
+
+run 'a mark holds after a reset inside it' '#mark oba=bold
+#print ("foo\033[0;34mbar\033[mfrotz")'
+has 'fo<ESC>[1mo<ESC>[0;34m<ESC>[1mba<ESC>[m<ESC>[34mr<ESC>[mfrotz'
+
+run 'a mark matches across a hyperlink' '#mark ab=bold
+#print ("a\033]8;;http://e/\007b\033]8;;\007c")'
+bel=$(printf '\007')
+grep -Fq "<ESC>[1ma<ESC>]8;;http://e/${bel}b<ESC>[m<ESC>]8;;${bel}c" \
+     "$tmp/out" || fail 'the mark is not across the hyperlink'
+
+run 'a mark does not match across a cursor movement' '#mark ab=bold
+#print ("a\033[5Cb")'
+has 'a<ESC>[5Cb'
+
+run 'a mark leaves out the colors before its first character' '#mark ^foo=red
+#print ("\033[32mfoo bar")'
+has '<ESC>[32m<ESC>[31mfoo<ESC>[m<ESC>[32m bar'
+
 # in a terminal with RGB, up to the attr operator
 COLORTERM=truecolor
 export COLORTERM
