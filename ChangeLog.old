@@ -390,31 +390,227 @@ Changes from 1.3.1 to 1.3.2
 
 Changes from 1.3.0 to 1.3.1
 	* New command #substitute.
-	* #mark patterns starting with `^' match only at the beginning of
-	  a line.
+	* #mark patterns starting with `^' match only at the beginning
+	  of a line.
 	* #help has an entry for every command, and prefers an exact
 	  match over an abbreviation.
-	* Documentation is now in doc/powwow.md.
+	* Documentation is now in Markdown, installed as powwow.md
+	  instead of powwow.doc.
 	* Operators `<:' and `>:' skip trailing delimiters.
 	* Removed catrw; use `cat <> fifo' instead.
-	* Fixed a crash in #emulate without an open connection, a hang
-	  in interactive #bind, and memory errors in #mark,
-	  #substitute, #load and MPI editor messages.
+	* Fixed the build with glibc 2.42, a crash in #emulate without
+	  an open connection, a hang in interactive #bind, #var with
+	  numbers too large for an int, and memory errors in #mark,
+	  #load and MPI editor messages.
 
-Changes from 1.2.5 to 1.3.0
-	* New commands: #addstatic, #group, #groupdelim, #module and
-	  #speedwalk.
-	* Text is handled as UTF-8 internally and converted to and from
-	  the terminal's locale; the connection can use UTF-8,
-	  ISO-8859-1 or US-ASCII, negotiated with the telnet CHARSET
-	  option.
-	* Connections use TLS by default.  #host and #connect take
-	  --tls[=options], --no-tls, --utf8 and --latin1.
-	* Command-line options: -h/--help, --tls, -n/--no-tls,
-	  -l/--latin1, -u/--utf8 and -v/--version.
-	* #option lists all options; `#option list' describes them.
-	  wrap, compact, echo, info and debug are set with #option.
-	* Prompts can contain more control characters.
+Changes from 1.2.24 to 1.3.0
+	* UTF-8 is used for text internally, and converted to and from
+	  the terminal's locale.
+	* Connections use UTF-8 by default, and the telnet CHARSET
+	  option also negotiates US-ASCII; `--utf8' and `--latin1'
+	  select UTF-8 or ISO-8859-1, on the command line and for
+	  #host and #connect, which lists the character set of each
+	  connection.
+	* Line editor moves and deletes by grapheme cluster (with
+	  libgrapheme), handles wide and combining characters, and
+	  inserts pasted text at once.
+	* Regexps match characters, not bytes, using PCRE2 in UTF mode;
+	  the old PCRE library is no longer supported.
+	* String operators count characters, not bytes, and `*' converts
+	  between a character and its Unicode code point.
+	* Definition files are saved as UTF-8; older ones are converted
+	  from ISO-8859-1, and a #host in them without `--latin1' now
+	  means UTF-8.
+	* TLS is used by default; `--no-tls' turns it off, and a #host
+	  without `--tls' in a definition file from an older version
+	  means `--no-tls'.
+	* #request editor tells MUME that powwow supports UTF-8 on UTF-8
+	  and US-ASCII connections.
+	* Prompts handle backspaces, carriage returns and `ESC [ K' as
+	  the terminal does, and keep their colors when redrawn.
+	* `--version' shows only the version line; given twice, it also
+	  shows the credits and the options powwow was compiled with.
+	* Fixed the build with C23 compilers, a crash in #spawn, and
+	  closed connections staying listed under their session id.
+
+Changes from 1.2.23 to 1.2.24
+	* TLS: start powwow with `--tls[=options]', or give #host or
+	  #connect `--tls[=options]', to encrypt the connection; the
+	  options are `no-verify' and `host=HOST'.  TLS needs GnuTLS
+	  at build time; configure with `--disable-tls' to do without.
+	* Command-line options -h/--help, -v/--version and --tls.
+	* Telnet CHARSET option (RFC 2066); powwow accepts ISO-8859-1.
+	* Start-up no longer lists the compile-time options, which #ver
+	  and `--version' show.
+	* Loading a definition file stops at the first command that
+	  fails.
+	* Editor defaults to vi rather than emacs when neither
+	  POWWOWEDITOR nor EDITOR is set.
+	* Long definitions put on the input line for editing are cut
+	  short with a `[TRUNCATED]' mark.
+	* Building needs a C99 compiler.  Configure options renamed:
+	  `--enable-noshell' is now `--disable-shell' and
+	  `--enable-ansibug' is `--enable-ansi-bug'.  The man page is
+	  plain ASCII; MAN_PAGE_ENCODING is gone.
+	* Quitting no longer shows network and CPU statistics, and
+	  #groupdelim no longer prints a message.
+	* Removed `#request prompt'.
+	* Fixed sending a byte 255 in the window size or terminal type.
+
+Changes from 1.2.22 to 1.2.23
+	* History keeps 2048 lines and word completion 4096 words, up
+	  from 128 and 512.
+	* Newline is no longer printed after a line typed with echo
+	  off, such as a password.
+
+Changes from 1.2.21 to 1.2.22
+	* Fixed extra newlines in #capture files.
+
+Changes from 1.2.20 to 1.2.21
+	* Regular expressions use PCRE's POSIX interface if available.
+	  `--enable-regex=pcreposix', `=libc' or `=no' chooses, and
+	  #ver shows which library is used.
+	* Sources, documentation and man page moved to src/, doc/ and
+	  man/; the version number in the documentation and the man
+	  page is filled in at build time.
+
+Changes from 1.2.19 to 1.2.20
+	* Fixed building on macOS.
+
+Changes from 1.2.18 to 1.2.19
+	* Prompts that contain backspaces, carriage returns or
+	  `ESC [ K' are shown as the terminal would show them.
+	* Building needs an ANSI C (C89) compiler.  The git tree no
+	  longer holds generated files; run ./autogen.sh first.
+	* Fixed a read outside a buffer on a short MPI editor message
+	  and a buffer overflow in powwow-muc.
+
+Changes from 1.2.17 to 1.2.18
+	* IPv6: host names and addresses can be IPv6 as well as IPv4.
+	* Fixed carriage returns split across packets or followed by
+	  telnet commands, invalid multibyte characters typed at the
+	  keyboard, and a stale descriptor set in the main loop.
+
+Changes from 1.2.16 to 1.2.17
+	* TCP keep-alive is enabled on connections.
+	* #module is available where dlopen() is in the C library.
+	* Curses: configure fails if no curses library is found, unless
+	  `--enable-vt100' is given, which no longer links with curses.
+	* Fixed a possible endless loop in word wrapping.
+
+Changes from 1.2.15 to 1.2.16
+	* Prompts longer than the terminal width are recognised as
+	  prompts.
+
+Changes from 1.2.14 to 1.2.15
+	* Renamed muc to powwow-muc and movie_play to powwow-movieplay;
+	  powwow-movie2ascii is installed as a link to powwow-movieplay.
+	* Helper programs are under the GPL version 2 or later instead
+	  of in the public domain.
+	* Removed catrw and follow from `make install'; they are still
+	  built.
+
+Changes from 1.2.13 to 1.2.14
+	* New command #addstatic.
+	* `#option list' describes every option; `#option none' is gone.
+	* Plugin directory: #module looks first in the directory set by
+	  `configure --with-plugindir' (default LIBDIR/powwow).
+	* Configure honours `--disable-FEATURE', makes `--enable-bsd'
+	  the default on Mac OS X, installs the man page in the encoding
+	  set by MAN_PAGE_ENCODING and prints a summary.
+	* Renamed the movie player from movie to movie_play, the name it
+	  must be run as.
+	* #rebind refuses a key sequence that is a prefix of another
+	  binding, or has one as a prefix.
+	* Grouping an alias or action with group `*' or an empty group
+	  moves it back to the default group.
+	* TITLE passed to the editor is no longer converted to the
+	  locale's encoding, undoing a 1.2.13 change.
+	* Fixed #capture in UTF-8 locales, 0xFF bytes in MPI editor
+	  messages, prompts ending in an incomplete escape sequence,
+	  keys that send bytes with the high bit set, output buffering
+	  on some platforms, a memory leak and the error message of
+	  `#action <unknown-label>'.
+
+Changes from 1.2.12 to 1.2.13
+	* TITLE, set for the editor of MUD editing sessions, is
+	  converted from Latin-1 to the terminal's locale.
+	* Fixed word wrapping with `#option +wrap' breaking lines in the
+	  wrong place, as when they contain color sequences.
+
+Changes from 1.2.11 to 1.2.12
+	* Wrapping with `#option +wrap' breaks lines between words
+	  instead of in the middle of a word.
+	* #module only loads files ending in `.so', so that a file with
+	  the module's name in the current directory is not loaded.
+	* Fixed a crash from freeing memory twice.
+
+Changes from 1.2.10 to 1.2.11
+	* Fixed interactive #bind and #rebind, `configure
+	  --enable-vt100' having no effect, follow on the BSDs, and
+	  building on systems without malloc.h and on Cygwin.
+
+Changes from 1.2.9 to 1.2.10
+	* New command #groupdelim sets the string, `@' by default, that
+	  separates the name of an alias or action from its group.
+	* Speedwalks run the aliases named n, e, s, w, u and d if they
+	  are defined, instead of sending the directions.
+	* Regexp actions can match empty lines, such as
+	  `#action %empty ^$=' to gag them.
+	* configure also looks for ncurses.
+	* Fixed #var $(expression) accepting illegal names, taking
+	  numbers such as -30 as names and crashing when deleting a
+	  variable, a crash when showing a single alias, a crash on
+	  typing a non-Latin-1 character before connecting, shell
+	  commands run with #! failing to read the terminal, regexp
+	  parameters after an empty match, line continuation in #exe,
+	  and the `.' operator reading past the end of a string.
+
+Changes from 1.2.8 to 1.2.9
+	* New command #speedwalk runs a speedwalk even with
+	  `#option -speedwalk'.
+	* #exe reads lines ending in `\' from a file as one line, as
+	  the definition file does.
+	* `make install' also installs COPYING, for `#help copyright'
+	  and `#help warranty'.
+	* powwow.doc documents #group, #module, #speedwalk and line
+	  continuation.
+	* Fixed Tab completion of command names, broken since 1.2.7,
+	  finding COPYING, and a memory leak in comparing strings, as
+	  in #if.
+
+Changes from 1.2.7 to 1.2.8
+	* Locale support: characters are converted between the
+	  terminal's locale, such as UTF-8, and Latin-1 used with the
+	  MUD (by Dain).
+	* `make install' installs powwow.doc and powwow.help where
+	  #help finds them.
+	* #ver lists the compile-time options, such as regexp, locale
+	  and modules.
+	* #module loads modules so that their symbols are available to
+	  other modules, and is left out if the system lacks libdl;
+	  README.modules describes modules.
+	* Messages quote names with double quotes instead of `'.
+	* Fixed M-u and M-l (&upcase-word and &downcase-word).
+
+Changes from 1.2.5 to 1.2.7
+	* New command #module loads a shared library that can add
+	  commands, from `.', /lib/powwow, /usr/lib/powwow or
+	  /usr/local/lib/powwow, with or without the `.so'.
+	* New command #group turns a group of aliases and actions on or
+	  off; `#alias name@group=text' and `#action >+label@group ...'
+	  put them in a group, which is saved and listed with them.
+	* Lines of the definition file ending in `\' continue on the
+	  next line, and tabs count as spaces.
+	* Lines of `#' alone, or `#' then a space and text, are ignored
+	  as comments instead of running #help.
+	* Built and installed with configure and make, and packaged for
+	  Debian; make_it, Compile.how and the termpowwow target are
+	  gone.
+	* Installs the new curses movie player muc, catrw, follow and
+	  the headers for modules; movie_play and movie2ascii are no
+	  longer created, leaving movie, which works only under those
+	  names.
 
 Changes from 1.2.4 to 1.2.5 (Massimiliano Ghilardi, ...) 21 Jan 2002
 	* Added append-mode to #capture: use #capture >file-name
