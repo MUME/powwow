@@ -22,7 +22,7 @@ EXTRA_DIST = .clang-tidy AGENTS.md ChangeLog.md ChangeLog.old \
              launcher/macos.h launcher/macos.mm \
              launcher/powwow-launcher.rc launcher/make-icns.sh \
              launcher/make-dmg.sh launcher/qt-licenses.sh \
-             launcher/gitversion.cmake
+             launcher/gitversion.cmake launcher/Info.plist.in
 
 # what autogen.sh makes, so that make maintainer-clean leaves the tree as
 # git has it

@@ -3,6 +3,7 @@
 #include "launcher.h"
 
 #include <QCommandLineParser>
+#include <QFileOpenEvent>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -33,6 +34,35 @@ static bool utf8_locale()
 static void ignore_hangup(int)
 {
 }
+#endif
+
+#ifdef Q_OS_MACOS
+namespace {
+
+// the definition files opened in Finder, which macOS gives the app as
+// events rather than arguments: kept until the launcher knows whether it
+// was started for them, and then powwow with each in a terminal
+class FileOpener : public QObject
+{
+public:
+    QStringList files;
+    bool connecting = false;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() != QEvent::FileOpen)
+            return QObject::eventFilter(watched, event);
+        QString file = static_cast<QFileOpenEvent *>(event)->file();
+        if (connecting)
+            Launcher().connectFile(file);
+        else
+            files << file;
+        return true;
+    }
+};
+
+} // namespace
 #endif
 
 int main(int argc, char *argv[])
@@ -90,6 +120,22 @@ int main(int argc, char *argv[])
         parser.showHelp(1);
     if (args.size() == 1)
         return Launcher().connectFile(args.at(0)) ? 0 : 1;
+
+#ifdef Q_OS_MACOS
+    // the app started for files opened in Finder, which macOS sends as it
+    // starts: powwow with each, as with an argument, without the window;
+    // those opened later, while the window is open, also
+    FileOpener opener;
+    app.installEventFilter(&opener);
+    QCoreApplication::processEvents();
+    if (!opener.files.isEmpty()) {
+        bool ok = true;
+        for (const QString &file : std::as_const(opener.files))
+            ok = Launcher().connectFile(file) && ok;
+        return ok ? 0 : 1;
+    }
+    opener.connecting = true;
+#endif
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,

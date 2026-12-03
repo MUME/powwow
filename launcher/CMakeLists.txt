@@ -134,6 +134,8 @@ set_target_properties(powwow-launcher PROPERTIES
     MACOSX_BUNDLE_BUNDLE_NAME powwow
     MACOSX_BUNDLE_GUI_IDENTIFIER io.github.mume.powwow
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${POWWOW_VERSION}"
+    # that of Qt, with the .powwow files, which Finder opens with the app
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
 )
 
 include(GNUInstallDirs)
