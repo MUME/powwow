@@ -65,6 +65,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
   two parts of one.
 * powwow starts without the notice of the warranty and the license,
   which `#help warranty` and `#help copyright` show.
+* `#reset bind --missing` adds the default keys that are not bound,
+  such as those added since a definition file was saved, and keeps
+  the others.
 * `#setvar <name>=default` sets `buffer`, `editmem`, `lines` and `mem`
   to their defaults, and `lines` to the height of the terminal;
   `#setvar` marks those that have them with `(default)`.
