@@ -382,6 +382,12 @@ Name of pager to use for
 .BR #help ,
 instead of the one above.
 .TP
+.B POWWOWLAUNCHER
+Set by the launcher when it starts
+.BR powwow :
+messages then tell what to change in the launcher, such as to turn off
+TLS for a MUD that does not speak it.
+.TP
 .B TMPDIR
 Where the editor and the pager get the temporary file of the text;
 .I /tmp

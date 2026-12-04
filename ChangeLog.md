@@ -9,6 +9,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
   on Windows: powwow with the file in a terminal.
 * `#mark` matches across, and adds to, the color changes in the MUD in
   the text.
+* `#TLS handshake failed` says when the server does not speak TLS, and
+  to connect with `--no-tls` or disable **Encrypt connection (TLS)** in
+  the launcher.
 
 ## Changes from 1.3.2 to 2.0.0
 

@@ -936,8 +936,11 @@ bool Launcher::connectFile(const QString &path)
 #else
     if (m_powwow.isEmpty())
         return fail(notFound());
-    QString command = "cd " + sh_quote(dir) + " && exec "
-        + sh_quote(m_powwow) + " --config " + sh_quote(def);
+    // POWWOWLAUNCHER: powwow tells what to change here rather than in
+    // its commands, such as to turn off TLS for a MUD without it
+    QString command = "cd " + sh_quote(dir)
+        + " && export POWWOWLAUNCHER=1 && exec " + sh_quote(m_powwow)
+        + " --config " + sh_quote(def);
     QString kind = TERMINALS[terminal()].id;
 
     // a command of the user, with %c for the command that runs powwow
@@ -990,7 +993,7 @@ bool Launcher::connectFile(const QString &path)
         if (program.isEmpty())
             continue;
         QStringList args = { terminal == "gnome-terminal" ? "--" : "-e",
-                             m_powwow, "--config", def };
+                             "/bin/sh", "-c", command };
         if (QProcess::startDetached(program, args, dir))
             return true;
     }

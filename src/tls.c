@@ -40,6 +40,10 @@ struct tls {
     gnutls_anon_client_credentials_t anon_cred;
     bool session_ok;
     struct tls_options tlsopt;
+    int fd;
+    gnutls_transport_ptr_t fd_ptr;      /* 'fd' as GnuTLS takes it */
+    unsigned char greeting[256];        /* what the MUD sent first */
+    size_t greeting_len;
 };
 
 static void tls_nofail(int error, const char *file, int line, const char *func)
@@ -141,9 +145,128 @@ static const struct io_fns tls_io_fns = {
     .can_read = tls_can_read
 };
 
+/*
+ * read from the socket for GnuTLS, keeping what the MUD sends first, for
+ * the message when the handshake fails
+ */
+static ssize_t tls_pull(gnutls_transport_ptr_t ptr, void *data, size_t len)
+{
+    struct tls *tls = ptr;
+    ssize_t l = recv(tls->fd, data, len, 0);
+    if (l > 0 && !tls->session_ok) {
+        size_t n = MIN2((size_t)l,
+                        sizeof tls->greeting - tls->greeting_len);
+        memcpy(tls->greeting + tls->greeting_len, data, n);
+        tls->greeting_len += n;
+    }
+    return l;
+}
+
+static int tls_pull_timeout(gnutls_transport_ptr_t ptr, unsigned ms)
+{
+    const struct tls *tls = ptr;
+    return gnutls_system_recv_timeout(tls->fd_ptr, ms);
+}
+
+/*
+ * put in 'buf' of 'size' bytes the first line of text in the 'len' bytes
+ * at 'data', without telnet commands, escape sequences such as those of
+ * ANSI colors, and other control characters, with tabs as spaces, up to
+ * the first byte that is not ASCII, whose charset is not known, and
+ * without the spaces at its end
+ */
+static void greeting_text(char *buf, size_t size, const unsigned char *data,
+                          size_t len)
+{
+    enum { IAC = 255, SB = 250, SE = 240, WILL = 251, DONT = 254 };
+    size_t n = 0;
+    for (size_t i = 0; i < len && n + 1 < size; ++i) {
+        unsigned char c = data[i];
+        if (c == IAC && i + 1 < len) {
+            unsigned char cmd = data[++i];
+            if (cmd == SB) {
+                while (i + 1 < len && !(data[i] == IAC && data[i + 1] == SE))
+                    ++i;
+                ++i;
+            } else if (cmd >= WILL && cmd <= DONT) {
+                ++i;
+            }
+        } else if (c == '\033' && i + 1 < len && data[i + 1] == '[') {
+            for (i += 2; i < len && (data[i] < 0x40 || data[i] > 0x7e); ++i)
+                ;
+        } else if (c == '\r' || c == '\n') {
+            if (n > 0)
+                break;
+        } else if (c > '~') {
+            break;
+        } else if (c == '\t' || c >= ' ') {
+            buf[n++] = c == '\t' ? ' ' : c;
+        }
+    }
+    while (n > 0 && buf[n - 1] == ' ')
+        --n;
+    buf[n] = '\0';
+}
+
+/*
+ * was 'conn' opened for the #host of the definition file by powwow that
+ * the launcher started, where the MUD's settings in the launcher set it?
+ * The launcher sets $POWWOWLAUNCHER, and on Windows starts powwow with
+ * --windows, as only it does
+ */
+static bool launcher_host(const connsess *conn)
+{
+    return ((windows_mode || getenv("POWWOWLAUNCHER") != NULL)
+            && strcmp(conn->host, hostinfo.name) == 0
+            && conn->port == hostinfo.port);
+}
+
+/*
+ * tell why the handshake of 'conn' failed with the error 'res' of
+ * GnuTLS: if what the MUD sent first is no TLS record, the MUD does not
+ * speak TLS, and how to connect without it
+ */
+static void handshake_failed(const connsess *conn, int res)
+{
+    struct tls *tls = conn->tls;
+    /* the content types of TLS records: change_cipher_spec to heartbeat */
+    enum { FIRST_RECORD_TYPE = 20, LAST_RECORD_TYPE = 24 };
+    if (tls->greeting_len == 0
+        || (tls->greeting[0] >= FIRST_RECORD_TYPE
+            && tls->greeting[0] <= LAST_RECORD_TYPE)) {
+        wrap_printf("#TLS handshake failed: %s", gnutls_strerror(res));
+        return;
+    }
+    /* GnuTLS stopped at the header of the first record, which is the
+     * start of the text; read the rest that has come, for a moment */
+    char rest[sizeof tls->greeting];
+    while (tls->greeting_len < sizeof tls->greeting
+           && tls_pull_timeout(tls, 100) > 0
+           && tls_pull(tls, rest, sizeof rest) > 0)
+        ;
+    char text[64];
+    greeting_text(text, sizeof text, tls->greeting, tls->greeting_len);
+    const char *fix = (launcher_host(conn)
+                       ? "edit this MUD in the launcher and turn off"
+                         " \"Encrypt connection (TLS)\""
+                       : "use " NO_TLS_FLAG " for unencrypted telnet");
+    if (text[0] != '\0')
+        wrap_printf("#TLS handshake failed: the server sent \"%s\"; %s",
+                    text, fix);
+    else
+        wrap_printf("#TLS handshake failed: the server does not speak TLS;"
+                    " %s", fix);
+}
+
 static void tls_log(int level, const char *msg)
 {
     message_printf("#TLS log %d: %s", level, msg);
+}
+
+/* the audit log of GnuTLS, of what the MUD did wrong, which the message
+ * when the handshake fails tells better */
+static void tls_audit_log(gnutls_session_t session, const char *msg)
+{
 }
 
 /* the name of the server that the certificate must be for */
@@ -210,6 +333,7 @@ bool tls_upgrade(struct connsess *conn, const struct tls_options *tlsopt)
     if (!did_init) {
         tls_nofail(gnutls_global_init());
         gnutls_global_set_log_function(tls_log);
+        gnutls_global_set_audit_log_function(tls_audit_log);
         did_init = true;
     }
 
@@ -263,7 +387,15 @@ bool tls_upgrade(struct connsess *conn, const struct tls_options *tlsopt)
 
     gnutls_certificate_set_verify_function(tls->xcred, cert_verify_callback);
 
+    /* GnuTLS writes to the socket itself, and reads it with tls_pull */
     gnutls_transport_set_int(tls->session, conn->fd);
+    gnutls_transport_ptr_t send_ptr;
+    gnutls_transport_get_ptr2(tls->session, &tls->fd_ptr, &send_ptr);
+    tls->fd = conn->fd;
+    gnutls_transport_set_ptr2(tls->session, tls, send_ptr);
+    gnutls_transport_set_pull_function(tls->session, tls_pull);
+    gnutls_transport_set_pull_timeout_function(tls->session,
+                                               tls_pull_timeout);
     gnutls_handshake_set_timeout(tls->session, 0); /* disable timeout */
 
     for (;;) {
@@ -277,7 +409,7 @@ bool tls_upgrade(struct connsess *conn, const struct tls_options *tlsopt)
         }
         if (!gnutls_error_is_fatal(res))
             continue;
-        wrap_printf("#TLS handshake failed: %s", gnutls_strerror(res));
+        handshake_failed(conn, res);
         return false;
     }
 }

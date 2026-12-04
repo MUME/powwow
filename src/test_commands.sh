@@ -4714,6 +4714,49 @@ EOF
     done
 }
 
+# a TLS connection to a MUD without TLS, such as the proxy of a mapper,
+# fails with what the MUD sent, without its colors, and how to connect
+# without TLS: with --no-tls, or for the #host of powwow that the
+# launcher started, in the launcher
+cat > "$tmp/server" <<'EOF'
+printf '\033[1;37;46mWelcome to the proxy!\033[0m\r\nmore\r\n'
+cat > /dev/null
+EOF
+sent='#TLS handshake failed: the server sent "Welcome to the proxy!"'
+mud_server "$tmp/server"
+run --until 'closed' 'TLS to a MUD without TLS: what it sent' \
+    "#connect main 127.0.0.1 $(cat "$tmp/port") --tls"
+kill $server 2>/dev/null
+wait $server 2>/dev/null
+if grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out"; then
+    has "$sent; use --no-tls for unencrypted telnet"
+    lacks '#TLS log 1: Received record packet of unknown type 27'
+    mud_server "$tmp/server"
+    export POWWOWLAUNCHER=1
+    run --until 'closed' 'TLS to a MUD without TLS, from the launcher' \
+        "#host 127.0.0.1 $(cat "$tmp/port") --tls
+#connect"
+    unset POWWOWLAUNCHER
+    kill $server 2>/dev/null
+    wait $server 2>/dev/null
+    has "$sent; edit this MUD in the launcher and turn off \"Encrypt connection (TLS)\""
+    # of a line that is not all ASCII, whose charset is not known, the
+    # ASCII before the rest; and of one that starts with it, nothing
+    for line in 'Hej p\303\245 dig' '\303\226ppet'; do
+        printf '%s\n' "printf '$line\\r\\n'" 'cat > /dev/null' \
+            > "$tmp/server"
+        mud_server "$tmp/server"
+        run --until 'closed' "TLS to a MUD without TLS: $line" \
+            "#connect main 127.0.0.1 $(cat "$tmp/port") --tls"
+        kill $server 2>/dev/null
+        wait $server 2>/dev/null
+        case $line in
+            Hej*) has '#TLS handshake failed: the server sent "Hej p"; use --no-tls for unencrypted telnet' ;;
+            *) has '#TLS handshake failed: the server does not speak TLS; use --no-tls for unencrypted telnet' ;;
+        esac
+    done
+fi
+
 # an editor with Windows settings: with --windows, its byte order mark
 # and the CRs of its CR LF line endings are not sent, but a CR without LF
 # is; without --windows, the text is sent as it is
