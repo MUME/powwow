@@ -389,9 +389,14 @@ messages then tell what to change in the launcher, such as to turn off
 TLS for a MUD that does not speak it.
 .TP
 .B TMPDIR
-Where the editor and the pager get the temporary file of the text;
+Where temporary files are stored, or
 .I /tmp
 if not set.
+.TP
+.B XDG_RUNTIME_DIR
+Where the lock file of the definition file is stored, instead of
+.BR TMPDIR ,
+if set.
 .SH USER-WIDE SETTINGS FILE
 The user-wide settings file has the settings for all MUDs: the command
 options, such as
