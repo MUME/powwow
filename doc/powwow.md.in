@@ -83,11 +83,12 @@ in another session.
 
 ### The user-wide settings file
 
-Before the definition file, powwow reads the user-wide settings file, which
-has the settings for all MUDs: the command options, such as
+Before the definition file, powwow reads the user-wide settings file,
+which has the settings for all MUDs: the command options, such as
 `#option editor=`, the secrets of `#secret`, `#option save`, the
-attributes of `#hilite`, and the rules of `#editsuffix`. It is written like a definition file, and kept
-where each system keeps the settings of an app:
+attributes of `#hilite`, and the rules of `#editsuffix`. It is written
+like a definition file, and kept where each system keeps the settings of
+an app:
 
 | System | User-wide settings file |
 | --- | --- |
@@ -108,23 +109,23 @@ launcher, writes it, and the definition file has the others.
 one, saves and exits, as the launcher reads and changes settings: a
 command option such as `editor`, an on/off option such as `save` as `on`
 or `off`, and `links` also as `auto` while it is guessed from the
-terminal, which `--set` makes it again, `host`, as `#host` takes it, or the user-wide attributes of
-`#hilite input` and `#hilite messages`, `hilite-input` and
-`hilite-messages`, as `#hilite` takes them, or empty for none, which
-`--set` sets back to those of powwow with `default`, and the MUD's own,
-`mud-hilite-input` and `mud-hilite-messages`, or `default` when it has
-none, and the seconds of `#setvar keepalive`, the user-wide one,
-`keepalive`, 0 for off, and the MUD's own, `mud-keepalive`, or `default`
-when it has none; `--get` also prints the paths of the user-wide
-settings file, `config-file`, of this manual, `manual`, and of the notes
-of this release, from `ChangeLog.md`, `release-notes`, and `in-use`, the
-process ID of a powwow that has the definition file open, or nothing;
-`--set` then fails, as that powwow would write over it.
-`--list-settings` prints all of them, as `NAME=VALUE`. `--set` saves as
-with `--config`: the settings of the user-wide settings file go there,
-unless `--no-config` is given, and the others need a definition file. A
-definition file given after them is read too, or created by `--set`
-without asking for the host:
+terminal, which `--set` makes it again, `host`, as `#host` takes it, or
+the user-wide attributes of `#hilite input` and `#hilite messages`,
+`hilite-input` and `hilite-messages`, as `#hilite` takes them, or empty
+for none, which `--set` sets back to those of powwow with `default`, and
+the MUD's own, `mud-hilite-input` and `mud-hilite-messages`, or
+`default` when it has none, and the seconds of `#setvar keepalive`, the
+user-wide one, `keepalive`, 0 for off, and the MUD's own,
+`mud-keepalive`, or `default` when it has none; `--get` also prints the
+paths of the user-wide settings file, `config-file`, of this manual,
+`manual`, and of the notes of this release, from `ChangeLog.md`,
+`release-notes`, and `in-use`, the process ID of a powwow that has the
+definition file open, or nothing; `--set` then fails, as that powwow
+would write over it.  `--list-settings` prints all of them, as
+`NAME=VALUE`. `--set` saves as with `--config`: the settings of the
+user-wide settings file go there, unless `--no-config` is given, and the
+others need a definition file. A definition file given after them is
+read too, or created by `--set` without asking for the host:
 
 ```
 $ powwow --set editor=vim
@@ -240,13 +241,12 @@ Internally, powwow handles text as Unicode (UTF-8); your
 terminal may use any character set supported by your locale.
 Characters your terminal cannot display are shown as `?`.
 
-The line editor moves over and deletes whole grapheme clusters,
-such as a letter with combining accents, a flag, or emoji joined
-into one (like a family); it assumes the terminal draws each of
-them as a unit, as wide as its first character, or two columns
-wide for emoji and flags. Without libgrapheme (see
-`configure --with-libgrapheme`), only combining characters are joined to the
-character before them.
+The line editor moves over and deletes whole grapheme clusters, such as
+a letter with combining accents, a flag, or emoji joined into one (like
+a family); it assumes the terminal draws each of them as a unit, as wide
+as its first character, or two columns wide for emoji and flags. Without
+libgrapheme (see `configure --with-libgrapheme`), only combining
+characters are joined to the character before them.
 
 The connection to the MUD can use ISO-8859-1, UTF-8 or US-ASCII.
 
@@ -1091,9 +1091,10 @@ Examples:
 #module [<module-name>]
 ```
 
-This loads a shared library module by name, if supported by your system.  The
-name of the module should be included in the documentation that came with the
-powwow extension, for example to load the perl module you would use:
+This loads a shared library module by name, if supported by your system.
+The name of the module should be included in the documentation that came
+with the powwow extension, for example to load the perl module you would
+use:
 
 ```
 #module perl
@@ -1535,11 +1536,11 @@ file. The user-wide rules are, until that file changes them:
 ```
 
 The second gives a title that ends in a file name with an extension,
-also before a closing quote, such as `View file scripts/git-state.sh`
-or `/usr/bin/git show 'origin/master:foo/bar.mud'`, that extension,
-`.sh` or `.mud`; the `\"` is a `"`, which must be escaped, as in `#action`. In the
-user-wide settings file, `#editsuffix <regexp>=` deletes a rule, also
-one of those, and a new rule comes before them.
+also before a closing quote, such as `View file scripts/git-state.sh` or
+`/usr/bin/git show 'origin/master:foo/bar.mud'`, that extension, `.sh`
+or `.mud`; the `\"` is a `"`, which must be escaped, as in `#action`. In
+the user-wide settings file, `#editsuffix <regexp>=` deletes a rule,
+also one of those, and a new rule comes before them.
 
 ```
 #editsuffix ^Edit room=.room            (the description of a room)
@@ -1594,12 +1595,12 @@ other lines.
 
 The editor and the pager get the text in a temporary file, whose name
 is their last argument, in the directory `TMPDIR`, or `/tmp` if it is
-not set, with a suffix such as `.txt` (see `#editsuffix`), and the description of the text from the MUD in the
-environment variable `TITLE`. With `--windows`, they run as `#!` runs its
-commands, with `shell`, followed by the Windows path of the file in
-double quotes; and a byte order mark at the start of the edited text, and
-the CR of each CR LF, as editors with Windows settings write, are not
-sent.
+not set, with a suffix such as `.txt` (see `#editsuffix`), and the
+description of the text from the MUD in the environment variable
+`TITLE`. With `--windows`, they run as `#!` runs its commands, with
+`shell`, followed by the Windows path of the file in double quotes;
+and a byte order mark at the start of the edited text, and the CR of
+each CR LF, as editors with Windows settings write, are not sent.
 
 With `--windows` and a shell, which is cmd through powwow-cmd for the
 installer for Windows, a `\\` in double quotes in the commands of `#!`,
@@ -1726,10 +1727,11 @@ plain text. By default, `links` is on in the terminals that seem to show
 hyperlinks, from their environment variables: iTerm2, WezTerm, Ghostty,
 kitty, foot, Alacritty, Windows Terminal, Visual Studio Code and those
 built on VTE, such as GNOME Terminal, but not in GNU screen, which does
-not pass them on; `#option` shows this as `links=auto`. Once you turn `links` on or off, your choice is saved and
-holds in every terminal; `#option links=auto`, or "Automatic" in the
-launcher, makes it a guess again. Powwow also tells the MUD whether
-`links` is on (see "What powwow tells the MUD").
+not pass them on; `#option` shows this as `links=auto`. Once you turn
+`links` on or off, your choice is saved and holds in every terminal;
+`#option links=auto`, or "Automatic" in the launcher, makes it a guess
+again. Powwow also tells the MUD whether `links` is on (see "What powwow
+tells the MUD").
 
 Only the links to the URL schemes of `link-schemes`, separated by
 spaces or commas, by default `https http mailto`, are shown; and only if
@@ -1923,9 +1925,9 @@ the defaults.
 A session locks its definition file, so that a second powwow started
 with the same file does not overwrite what the first saves: it warns
 that the file is in use by another powwow, and does not save it on
-exiting, unless the first has quit by then, but `#save` saves it anyway.
-The lock is a file in the directory `XDG_RUNTIME_DIR`, or else `TMPDIR`,
-or `/tmp`, and needs `flock()`.
+exiting, unless the first has quit by then, but `#save` saves it
+anyway.  The lock is a file in the directory `XDG_RUNTIME_DIR`, or
+else `TMPDIR`, or `/tmp`, and needs `flock()`.
 
 ### Set definition-file and load settings from it
 
@@ -2398,12 +2400,12 @@ Example:
 ```
 
 This is mostly a MUD debugging tool, but it can be useful in some cases.
-Like its cousin `#send`, `#rawsend` evaluates the expression (or unescapes
-the text) and sends the result to the MUD. The difference is that
-`#rawsend` does NOT add a final newline, nor does IAC escaping to protect
-ASCII 255 characters, and sends newlines as they are, where `#send`
-sends CR LF to a MUD that speaks telnet. On the other hand, `#rawsend` can handle ASCII 0
-characters, while plain `#send` can't.
+Like its cousin `#send`, `#rawsend` evaluates the expression (or
+unescapes the text) and sends the result to the MUD. The difference is
+that `#rawsend` does _not_ add a final newline, nor does IAC escaping to
+protect ASCII 255 characters, and sends newlines as they are, where
+`#send` sends CR LF to a MUD that speaks telnet. On the other hand,
+`#rawsend` can handle ASCII 0 characters, while plain `#send` can't.
 
 ### Send raw data to screen
 
@@ -2952,8 +2954,8 @@ String variables, text lines and commands can be at most 1 MB long by
 default. You can change the limit with `#setvar mem`, or remove it with
 `#setvar mem=0`. Powwow discards text and strings longer than the
 limit. Texts to edit or view can be at most 16 MB long by default
-(`#setvar editmem`). If memory runs out, powwow ends, without saving the definition
-file.
+(`#setvar editmem`). If memory runs out, powwow ends, without saving the
+definition file.
 
 Exceptions: the labels/patterns of `#aliases`, `#actions`, `#prompts`,
 `#marks`, `#in/#at` etc. cannot be longer than 4095 chars.
