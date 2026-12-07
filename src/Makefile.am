@@ -48,6 +48,9 @@ test_osc_SOURCES = test_osc.c osc.c
 test_wim_SOURCES = test_wim.c wim.c charset.c width.c
 TESTS = test_charset test_ptr test_sgr test_attr test_secret test_osc \
     test_wim test_commands.sh test_split.sh
+# for test_commands.sh to check the version that powwow tells the MUD
+AM_TESTS_ENVIRONMENT = PACKAGE_VERSION='$(PACKAGE_VERSION)'; \
+    export PACKAGE_VERSION;
 
 EXTRA_DIST = plugtest.c test_commands.sh test_split.sh test_split.py
 

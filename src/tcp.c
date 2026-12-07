@@ -282,15 +282,16 @@ static unsigned mtts_bits(const connsess *conn)
 }
 
 /*
- * answer a TERMINAL TYPE SEND as the MTTS says: first with the name and
- * version of powwow, then with the terminal's, then with the MTTS bits,
- * which are repeated after that to show that the list has ended
+ * answer a TERMINAL TYPE SEND as the MTTS says: first with the name of
+ * powwow, then with the terminal's, then with the MTTS bits, which are
+ * repeated after that to show that the list has ended; the version goes
+ * in CLIENT_VERSION of NEW-ENVIRON, as RFC 1091 allows no space in a name
  */
 static void send_terminal_type(connsess *conn)
 {
     char buf[300];
     if (conn->ttype_sent == 0)
-        snprintf(buf, sizeof buf, "POWWOW %s", PACKAGE_VERSION);
+        snprintf(buf, sizeof buf, "POWWOW");
     else if (conn->ttype_sent == 1)
         snprintf(buf, sizeof buf, "%.256s", term_name());
     else

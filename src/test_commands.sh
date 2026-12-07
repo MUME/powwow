@@ -3293,9 +3293,12 @@ run --until '#option links is now off' \
 wait $server 2>/dev/null
 # the answers: the terminal types as the MTTS says, and the NEW-ENVIRON
 # variables of the MNES, with OSC_HYPERLINKS
-python3 -I - "$tmp/sent" <<'EOF' > "$tmp/check"
+python3 -I - "$tmp/sent" "${PACKAGE_VERSION:-}" <<'EOF' > "$tmp/check"
 import re, sys
 got = open(sys.argv[1], 'rb').read()
+version = sys.argv[2].encode()
+if not version:
+    print('PACKAGE_VERSION is not set; run the test with make check')
 IAC, SE, SB, WILL = b'\xff', b'\xf0', b'\xfa', b'\xfb'
 for opt in (b'\x18', b"'"):
     if IAC + WILL + opt not in got:
@@ -3304,13 +3307,12 @@ subs = re.findall(IAC + SB + b'(.*?)' + IAC + SE, got, re.S)
 ttypes = [s[2:] for s in subs if s[:2] == b'\x18\x00']
 environs = [s[2:] for s in subs if s[:2] == b"'\x00"]
 infos = [s[2:] for s in subs if s[:2] == b"'\x02"]
-name = re.fullmatch(rb'POWWOW (\S+)', ttypes[0] if ttypes else b'')
-if (len(ttypes) != 4 or name is None or ttypes[1] != b'xterm'
+if (len(ttypes) != 4 or ttypes[0] != b'POWWOW' or ttypes[1] != b'xterm'
         or not re.fullmatch(rb'MTTS (517|2565)', ttypes[2])
         or ttypes[3] != ttypes[2]):
     print('terminal types %r' % ttypes)
 else:
-    version, mtts = name.group(1), ttypes[2][5:]
+    mtts = ttypes[2][5:]
     want = [b'\x00CLIENT_NAME\x01POWWOW\x00CLIENT_VERSION\x01' + version
             + b'\x00CHARSET\x01UTF-8\x00MTTS\x01' + mtts
             + b'\x00TERMINAL_TYPE\x01xterm\x03OSC_HYPERLINKS\x011',
