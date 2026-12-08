@@ -34,12 +34,13 @@ MAINTAINERCLEANFILES = Makefile.in aclocal.m4 compile config.guess \
 # pkg-config, such as where Homebrew has the libraries
 AM_DISTCHECK_CONFIGURE_FLAGS = CPPFLAGS='$(CPPFLAGS)' LDFLAGS='$(LDFLAGS)'
 
-# check the markup of the man page (needs mandoc), and of the Markdown
-# with markdownlint-cli2 if configure found it, with its rules in
-# .markdownlint-cli2.yaml
+# check the markup of the man page (needs mandoc), and of the Markdown,
+# doc/powwow.md made again from its .in if older, with markdownlint-cli2
+# if configure found it, with its rules in .markdownlint-cli2.yaml
 EXTRA_DIST += .markdownlint-cli2.yaml
 lint:
 	cd man && $(MAKE) $(AM_MAKEFLAGS) lint
+	cd doc && $(MAKE) $(AM_MAKEFLAGS) powwow.md
 	@if test -n '$(MARKDOWNLINT)'; then \
 	    echo "$(MARKDOWNLINT) AGENTS.md doc/powwow.md"; \
 	    '$(MARKDOWNLINT)' --config $(srcdir)/.markdownlint-cli2.yaml \
