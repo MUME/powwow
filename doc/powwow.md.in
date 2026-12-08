@@ -1293,7 +1293,8 @@ Shows a list of powwow's commands.
 `#help math` show help on inline calculator.
 `#help comment` shows how to write comments.
 You can also have help on specific commands, using for example
-`#help alias` or in general `#help <command-name>`.
+`#help alias` or in general `#help <command-name>`, and on each option
+of `#option`, such as `#help option wrap`.
 `#help &<function>`, such as `#help &abort`, shows what a line-editing
 function does, and the keys bound to it.
 The text is shown with the pager in `#option help-pager`,

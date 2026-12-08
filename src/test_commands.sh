@@ -2460,7 +2460,7 @@ POWWOWPAGER=cat
 export POWWOWPAGER
 
 run --args --windows '--windows: #help names variables as %NAME%' \
-    '#help option'
+    '#help option editor'
 has "others; they come before '%POWWOWEDITOR%', '%POWWOWPAGER%',"
 
 # with --windows, a file is not written with a name that Windows does not
@@ -2611,6 +2611,20 @@ run 'Tab completes the flags of #help and the topic after them' '' \
 "
 [ "$(grep -c 'Execute a speedwalk sequence' "$tmp/out")" -eq 2 ] \
     || fail "expected the help on #speedwalk twice"
+
+run 'every option of #option list has its #help option topic' '#option list'
+names=$(sed -n 's/^#option [+-]\{0,1\}\([a-z-]*\).*/\1/p' "$tmp/out")
+[ "$(echo "$names" | wc -l)" -gt 20 ] || fail "expected the options: $names"
+for option in $names; do
+    grep -Fqx "@option $option" "$POWWOWHELP/powwow.help" \
+        || fail "no help topic 'option $option'"
+done
+
+run '#help option <option> shows the help on one option' \
+    '#help -P option wrap
+#help -P opt pag'
+has 'With '"'"'wrap'"'"' on, powwow wraps words that would have been cut by the right'
+has "#option <command-option>=[<command>]"
 
 # a help file with topics of more than one word; 'option wrap' comes
 # before 'option', which an abbreviation of one word finds anyway

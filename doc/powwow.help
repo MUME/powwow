@@ -253,8 +253,8 @@ The flags, which can go anywhere, are those of ‘#host’; see ‘#help host’
 
 The list of the open connections shows the host, the port and the
 character set of each, and, while the MUD compresses what it sends
-(see ‘#help option’), how much: ‘MCCP 4.2:1’, the bytes of text over
-the bytes received.
+(see ‘#help option compress’), how much: ‘MCCP 4.2:1’, the bytes of
+text over the bytes received.
 @keys
 Default editing keys:
 
@@ -326,40 +326,6 @@ follow in a second, and ‘C-h’ after them, as ‘C-x C-h’, lists the key
 bindings that start with them.
 If your terminal has arrow keys, they are set for default to move cursor and to
 step around history.
-@wrap
-#option [+-=]wrap
-
-Normally, powwow wraps words that would have been cut by the right
-margin to the next line. This option lets you turn it off and on.
-@compact
-#option [+-=]compact
-
-Normally, powwow does not touch the prompts on screen while you play.
-In ‘compact’ mode, instead, lines containing only a prompt are deleted when
-further messages arrive from the remote host: only the prompts that a
-‘#prompt’ recognizes with ‘#isprompt’.
-@echo
-#option [+-=]echo
-
-Normally, powwow echoes on your screen each command sent to remote
-host but not directly typed (example: aliases and actions sending text
-to the MUD). When ‘echo’ is off, such commands are still sent to host,
-but not echoed on screen.
-@info
-#option [+-=]info
-
-Normally, powwow prints on screen some messages each time you
-define/edit/delete an ‘#alias’, ‘#action’, ‘#bind’ and similar.
-When ‘info’ is off, those messages are not typed at all.
-(But errors are still printed on screen) In a definition file, ‘info’
-takes effect at the end of the file, so that loading it prints none of
-those messages.
-@debug
-#option [+-=]debug
-
-Normally, powwow does not print on screen the command lines it
-executes. When ‘debug’ is on, every line executed by powwow is also
-echoed on screen (warning: this prints a lot of lines on your screen)
 @delim
 #delim [normal|program|{custom <chars>}]
 
@@ -442,8 +408,6 @@ commands, all those words will always be possible to Tab-complete on.
 @option
 #option [[+|-|=]<option>|list]...
 #option <command-option>=[<command>]
-#option links=auto
-#option link-schemes=[<scheme>...]
 
 This command lets you list or change various options of powwow.
 
@@ -453,6 +417,64 @@ This command lets you list or change various options of powwow.
      #option +<option>  enable <option>
      #option -<option>  disable <option>
      #option <option>   toggle <option>
+
+The options that are on or off are ‘autoclear’, ‘autoprint’, ‘compact’,
+‘compress’, ‘debug’, ‘echo’, ‘exit’, ‘history’, ‘identify’, ‘info’,
+‘keyecho’, ‘links’, ‘reprint’, ‘save’, ‘sendsize’, ‘speedwalk’, ‘words’
+and ‘wrap’. The command options, ‘editor’, ‘help-pager’, ‘pager’ and
+‘shell’, are commands, and ‘link-schemes’ is a list of URL schemes.
+‘#help option <option>’, such as ‘#help option wrap’, describes one.
+
+The options ‘editor’, ‘pager’, ‘help-pager’, ‘shell’, ‘link-schemes’,
+‘links’ and ‘save’ are user-wide settings, the same for all MUDs: ‘#save’
+writes them in the user-wide settings file if powwow was started with
+‘--config’, as the launcher starts it, or else in the definition file,
+with the other options.
+@option autoclear
+#option [+|-|=]autoclear
+
+With ‘autoclear’ on, the default, powwow clears the input line before it
+runs the commands that a program started with ‘#spawn’ sends, which is
+slow and flickers. With it off, such a program must run ‘#clear’ before
+it prints anything on the screen.
+@option autoprint
+#option [+|-|=]autoprint
+
+With ‘autoprint’ on, powwow prints the lines that an ‘#action’ matches
+even if the action does not ‘#print’ them. It is off by default.
+@option compact
+#option [+|-|=]compact
+
+Normally, powwow does not touch the prompts on screen while you play.
+In ‘compact’ mode, instead, lines containing only a prompt are deleted when
+further messages arrive from the remote host: only the prompts that a
+‘#prompt’ recognizes with ‘#isprompt’.
+@option compress
+#option [+|-|=]compress
+
+With ‘compress’ on, the default, powwow lets the MUD compress what it
+sends, with MCCP2; turned off, powwow refuses, and asks a MUD that
+compresses already to stop. Turn it off for a MUD whose compression is
+broken, or if the length of compressed text over TLS, which can reveal
+something of what it says, matters to you.
+@option debug
+#option [+|-|=]debug
+
+Normally, powwow does not print on screen the command lines it
+executes. When ‘debug’ is on, every line executed by powwow is also
+echoed on screen (warning: this prints a lot of lines on your screen)
+@option echo
+#option [+|-|=]echo
+
+Normally, powwow echoes on your screen each command sent to remote
+host but not directly typed (example: aliases and actions sending text
+to the MUD). When ‘echo’ is off, such commands are still sent to host,
+but not echoed on screen.
+@option editor
+@option help-pager
+@option pager
+@option shell
+#option <command-option>=[<command>]
 
 The command options ‘editor’, ‘pager’, ‘help-pager’ and ‘shell’ are the
 commands that edit the texts of the MUD, show texts such as ‘#help’, show
@@ -474,6 +496,43 @@ the MUD in the environment variable ‘$TITLE’.
      #option help-pager=less      show ‘#help’ with less
      #option pager=-              print the texts to view
      #option shell=               clear it: ‘$POWWOWSHELL’ or the default
+@option exit
+#option [+|-|=]exit
+
+With ‘exit’ on, powwow quits when the last connection closes; with it
+off, the default, you quit with ‘#quit’.
+@option history
+#option [+|-|=]history
+
+With ‘history’ on, ‘#save’ writes the commands of the history in the
+definition file too, so that they are in the history again when it is
+loaded. It is off by default.
+@option identify
+#option [+|-|=]identify
+
+With ‘identify’ on, powwow tells the MUD that it edits texts, as
+‘#identify’ does, each time it connects to the MUD of the definition
+file, before it runs ‘#init’. It is off by default.
+@option info
+#option [+|-|=]info
+
+Normally, powwow prints on screen some messages each time you
+define/edit/delete an ‘#alias’, ‘#action’, ‘#bind’ and similar.
+When ‘info’ is off, those messages are not typed at all.
+(But errors are still printed on screen) In a definition file, ‘info’
+takes effect at the end of the file, so that loading it prints none of
+those messages.
+@option keyecho
+#option [+|-|=]keyecho
+
+Normally, powwow echoes on your screen the commands that a key bound
+with ‘#bind’ sends to the MUD. When ‘keyecho’ is off, such commands are
+still sent, but not echoed on screen.
+@option links
+@option link-schemes
+#option [+|-|=]links
+#option links=auto
+#option link-schemes=[<scheme>...]
 
 With ‘links’ on, powwow shows the hyperlinks (OSC 8) that the MUD
 sends, and tells the MUD so; with it off, it shows their text as plain
@@ -488,16 +547,42 @@ others, such as OSC 52, which writes to the clipboard, are dropped.
      #option -links               show the text of links as plain text
      #option links=auto           show links if the terminal seems to
      #option link-schemes=https   show only the links to https URLs
+@option reprint
+#option [+|-|=]reprint
 
-With ‘compress’ on, the default, powwow lets the MUD compress what it
-sends, with MCCP2; turned off, powwow refuses, and asks a MUD that
-compresses already to stop.
+With ‘reprint’ on, powwow prints again, after each prompt, the commands
+sent to the MUD that it has not yet run, as ‘(south)’. It works only
+with ‘#prompt’s that recognize the prompts with ‘#isprompt’. It is off
+by default.
+@option save
+#option [+|-|=]save
 
-The options ‘editor’, ‘pager’, ‘help-pager’, ‘shell’, ‘link-schemes’,
-‘links’ and ‘save’ are user-wide settings, the same for all MUDs: ‘#save’
-writes them in the user-wide settings file if powwow was started with
-‘--config’, as the launcher starts it, or else in the definition file,
-with the other options.
+With ‘save’ on, the default, powwow writes the definition file when it
+exits, such as on ‘#quit’. With ‘save’ off, it leaves the file as it is
+unless you ‘#save’ it.
+@option sendsize
+#option [+|-|=]sendsize
+
+Normally, powwow sends the size of the window only to a MUD that asks for
+it. With ‘sendsize’ on, it sends it on connecting, and each time the
+window changes size, also to a MUD that did not ask.
+@option speedwalk
+#option [+|-|=]speedwalk
+
+With ‘speedwalk’ on, a command of only the lowercase letters n, e, s, w,
+u and d and digits is a walk: each digit, up to 1000, repeats the
+direction after it, so that ‘e3su’ walks east, three times south and
+up. It is off by default; ‘#speedwalk’ walks even when it is off.
+@option words
+#option [+|-|=]words
+
+With ‘words’ on, ‘#save’ writes the words of the word completion list in
+the definition file too. It is off by default.
+@option wrap
+#option [+|-|=]wrap
+
+With ‘wrap’ on, powwow wraps words that would have been cut by the right
+margin to the next line. It is off by default.
 @put
 #put {<text>|(<expr>)}
 
@@ -873,9 +958,11 @@ Without an argument, ‘#groupdelim’ does nothing.
 
 Without an argument, list all commands. ‘#help keys’ shows the editing
 keys, ‘#help math’ the inline calculator, ‘#help comment’ comments, and
-‘#help <command>’, such as ‘#help alias’, the help on a command. Names
-can be abbreviated. ‘#help &<function>’, such as ‘#help &abort’, shows
-what a line-editing function does, and the keys bound to it.
+‘#help <command>’, such as ‘#help alias’, the help on a command. Some
+topics have more than one word, such as ‘#help option wrap’. Names can
+be abbreviated, each word of them. ‘#help &<function>’, such as
+‘#help &abort’, shows what a line-editing function does, and the keys
+bound to it.
 
 The text is shown with the pager in ‘#option help-pager’,
 ‘$POWWOWHELPPAGER’, ‘#option pager’, ‘$POWWOWPAGER’ or ‘$PAGER’, or

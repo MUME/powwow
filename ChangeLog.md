@@ -12,6 +12,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `#TLS handshake failed` says when the server does not speak TLS, and
   to connect with `--no-tls` or disable **Encrypt connection (TLS)** in
   the launcher.
+* `#help option <option>`, such as `#help option wrap`, describes each
+  option of `#option`, and Tab completes the topics of `#help` one word
+  at a time.
 
 ## Changes from 1.3.2 to 2.0.0
 
