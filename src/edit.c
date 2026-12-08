@@ -862,6 +862,9 @@ struct word_list {
     char **words;
     bool ignore_case;           /* file names, which the system matches in
                                  * any case */
+    char *shown_before;         /* shown before each word in the list */
+    struct word_list *longer;   /* the words that start longer ones, listed
+                                 * with " ..." after them */
 };
 
 /* does 'w' start with the 'len' bytes of 'word', in the case of 'l'? */
@@ -873,12 +876,19 @@ static bool word_matches(const struct word_list *l, const char *w,
             : strncmp(w, word, len) == 0);
 }
 
-static void word_list_add(struct word_list *l, const char *word)
+static bool word_list_has(const struct word_list *l, const char *word)
 {
     for (int i = 0; i < l->count; ++i) {
         if (strcmp(l->words[i], word) == 0)
-            return;
+            return true;
     }
+    return false;
+}
+
+static void word_list_add(struct word_list *l, const char *word)
+{
+    if (word_list_has(l, word))
+        return;
     if (l->count == l->size) {
         int size = l->size > 0 ? 2 * l->size : 32;
         l->words = xrealloc(l->words, size * sizeof(*l->words));
@@ -892,9 +902,27 @@ static void word_list_free(struct word_list *l)
     for (int i = 0; i < l->count; ++i)
         free(l->words[i]);
     free(l->words);
+    free(l->shown_before);
+    if (l->longer != NULL) {
+        word_list_free(l->longer);
+        free(l->longer);
+    }
 }
 
-/* the topics of #help: the entries of the help file */
+/* add 'word' to 'l', as the start of longer words */
+static void word_list_add_longer(struct word_list *l, const char *word)
+{
+    word_list_add(l, word);
+    if (l->longer == NULL)
+        l->longer = xcalloc(1, sizeof(*l->longer));
+    word_list_add(l->longer, word);
+}
+
+/*
+ * the topics of #help, after its flag: the entries of the help file, word
+ * by word; the words after the first are listed after those before them,
+ * and a word that longer topics start with is listed with " ..." after it
+ */
 static void complete_help(struct word_list *l, int arg, const char *args,
                           const char *word)
 {
@@ -902,27 +930,45 @@ static void complete_help(struct word_list *l, int arg, const char *args,
     if (arg == 0) {
         word_list_add(l, "-P");
         word_list_add(l, "--no-pager");
-    } else if (arg == 1
-               && ((flag_len == 2 && strncmp(args, "-P", 2) == 0)
-                   || (flag_len == 10
-                       && strncmp(args, "--no-pager", 10) == 0))) {
-        arg = 0;                /* the topic, after the flag */
+    } else if ((flag_len == 2 && strncmp(args, "-P", 2) == 0)
+               || (flag_len == 10 && strncmp(args, "--no-pager", 10) == 0)) {
+        args = skipspace(args + flag_len);
+        --arg;
     }
-    if (arg != 0)
-        return;
-    word_list_add(l, "copyright");      /* not in the help file */
-    for (int i = 1; internal_functions[i].name != NULL; ++i)
-        word_list_add(l, internal_functions[i].name);
+    if (arg == 0) {
+        word_list_add(l, "copyright");  /* not in the help file */
+        for (int i = 1; internal_functions[i].name != NULL; ++i)
+            word_list_add(l, internal_functions[i].name);
+    }
+
+    /* the words of the topic before the word, each with a space after it */
+    char before[BUFSIZE];
+    snprintf(before, sizeof(before), "%s", args);
+    squeeze_spaces(before);
+    size_t before_len = strlen(before);
     FILE *f = fopen(helpfile, "r");
     if (f == NULL)
         return;
     char line[BUFSIZE];
     while (fgets(line, sizeof(line), f) != NULL) {
         line[strcspn(line, "\n")] = '\0';
-        if (line[0] == '@' && isalpha((unsigned char)line[1]))
-            word_list_add(l, line + 1);
+        if (line[0] != '@' || !isalpha((unsigned char)line[1])
+            || strncmp(line + 1, before, before_len) != 0)
+            continue;
+        char *next = line + 1 + before_len;
+        size_t next_len = strcspn(next, " ");
+        if (next_len == 0)
+            continue;
+        bool longer = next[next_len] == ' ';
+        next[next_len] = '\0';
+        if (longer)
+            word_list_add_longer(l, next);
+        else
+            word_list_add(l, next);
     }
     fclose(f);
+    if (before_len > 0)
+        l->shown_before = xstrdup(before);
 }
 
 /* add the words of 'list', which ends with NULL */
@@ -1428,6 +1474,20 @@ static const cmdstruct *find_command(const char *name, int len)
 }
 
 /*
+ * the word 'w' of 'l' as it is listed, without its first 'skip' bytes, in
+ * 'buf' of BUFSIZE bytes
+ */
+static const char *word_shown(const struct word_list *l, const char *w,
+                              int skip, char *buf)
+{
+    bool longer = l->longer != NULL && word_list_has(l->longer, w);
+    snprintf(buf, BUFSIZE, "%s%s%s",
+             l->shown_before != NULL ? l->shown_before : "", w + skip,
+             longer ? " ..." : "");
+    return buf;
+}
+
+/*
  * list the words of 'l' that start with the 'len' bytes of 'word' above the
  * input line, in columns, down and then across, without their first 'skip'
  * bytes, such as the directory of file names; 'l' is sorted, so those words
@@ -1442,7 +1502,9 @@ static void word_list_show(const struct word_list *l, const char *word,
     int count = 0, width = 0;
     while (first + count < l->count
            && word_matches(l, l->words[first + count], word, len)) {
-        int w = (int)strlen(l->words[first + count]) - skip;
+        char buf[BUFSIZE];
+        int w = (int)strlen(word_shown(l, l->words[first + count], skip,
+                                       buf));
         if (w > width)
             width = w;
         ++count;
@@ -1457,8 +1519,9 @@ static void word_list_show(const struct word_list *l, const char *word,
         char line[BUFSIZE];
         int n = 0;
         for (int i = row; i < count && n < (int)sizeof(line); i += rows) {
+            char buf[BUFSIZE];
             n += snprintf(line + n, sizeof(line) - n, "%-*s", width + 2,
-                          l->words[first + i] + skip);
+                          word_shown(l, l->words[first + i], skip, buf));
         }
         if (n >= (int)sizeof(line))
             n = (int)sizeof(line) - 1;

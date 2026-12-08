@@ -562,6 +562,19 @@ char *strip_end(char *s)
     return s;
 }
 
+/* replace each run of spaces and tabs in 's' with one space */
+void squeeze_spaces(char *s)
+{
+    char *to = s;
+    for (const char *from = s; *from != '\0'; ++from) {
+        if (*from != ' ' && *from != '\t')
+            *to++ = *from;
+        else if (to == s || to[-1] != ' ')
+            *to++ = ' ';
+    }
+    *to = '\0';
+}
+
 /* if set, \ooo escapes produce raw bytes (for #rawsend and #rawprint) */
 bool raw_escapes = false;
 

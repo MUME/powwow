@@ -2612,6 +2612,43 @@ run 'Tab completes the flags of #help and the topic after them' '' \
 [ "$(grep -c 'Execute a speedwalk sequence' "$tmp/out")" -eq 2 ] \
     || fail "expected the help on #speedwalk twice"
 
+# a help file with topics of more than one word; 'option wrap' comes
+# before 'option', which an abbreviation of one word finds anyway
+mkdir -p "$tmp/words"
+printf '%s\n' '@option wrap' 'help on option wrap' '@option' \
+    'help on option' '@option words' 'help on option words' '@optional' \
+    'help on optional' '@set one' 'help on set one' '@set two' \
+    'help on set two' > "$tmp/words/powwow.help"
+help=$POWWOWHELP
+POWWOWHELP=$tmp/words
+
+run 'help finds topics of more words, abbreviated and with more spaces' \
+    '#help -P option wrap
+#help -P option   words
+#help -P opt wr
+#help -P opt'
+has 'help on option wrap'
+has 'help on option words'
+[ "$(grep -c 'help on option wrap' "$tmp/out")" -eq 2 ] \
+    || fail "expected the help on 'option wrap' twice"
+has 'help on option'
+
+run 'Tab lists a word that starts topics of more words with ...' '' \
+    "#help -P opt		$(printf '\025')
+#help -P se	o	
+"
+grep -aq 'option \.\.\.  *optional' "$tmp/out" || fail 'expected the list'
+has 'help on set one'
+
+run 'Tab lists the topics of more words after the words typed' '' \
+    "#help -P option  		$(printf '\025')
+#help -P option  wr	
+"
+grep -aq 'option words  *option wrap' "$tmp/out" \
+    || fail 'expected the list'
+has 'help on option wrap'
+POWWOWHELP=$help
+
 run 'Tab completes copyright, and the arguments of #quote and #ver' '' \
     "#help -P cop	
 #quote of	

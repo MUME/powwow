@@ -426,20 +426,52 @@ static void cmd_groupdelim(char *arg)
     }
 }
 
-/*
- * find the help entry for 'arg', leaving its first line in 'line'; with
- * 'exact' false, 'arg' can be an abbreviation of the name of the entry
- */
-static bool find_help_entry(FILE *f, char *line, int size, const char *arg,
-                            bool exact)
-{
-    const size_t len = strlen(arg);
+/* how the name of a help entry matches the words given to #help */
+enum help_match {
+    HELP_EXACT,                 /* the same words */
+    HELP_WORDS,                 /* as many words, each an abbreviation */
+    HELP_MORE_WORDS             /* those words, and maybe more after them */
+};
 
-    rewind(f);
-    while (utf8_fgets(line, size, f) != NULL) {
-        if (line[0] == '@' && strncmp(line + 1, arg, len) == 0
-            && (!exact || line[len + 1] == '\n' || line[len + 1] == '\0'))
-            return true;
+/*
+ * does the name 'name' of a help entry, which ends at a newline or '\0',
+ * match the words of 'arg', separated by single spaces, as 'match' says?
+ */
+static bool help_name_matches(const char *name, const char *arg,
+                              enum help_match match)
+{
+    for (;;) {
+        size_t name_len = strcspn(name, " \n");
+        size_t arg_len = strcspn(arg, " ");
+        if (arg_len > name_len || strncmp(name, arg, arg_len) != 0
+            || (match == HELP_EXACT && arg_len != name_len))
+            return false;
+        name += name_len;
+        arg += arg_len;
+        bool name_ends = *name != ' ';
+        if (*arg == '\0')
+            return name_ends || match == HELP_MORE_WORDS;
+        if (name_ends)
+            return false;
+        ++name;
+        ++arg;
+    }
+}
+
+/*
+ * find the help entry for 'arg', words separated by single spaces, leaving
+ * its first line in 'line': one with the same name, or else the first that
+ * 'arg' abbreviates, preferring those with as many words
+ */
+static bool find_help_entry(FILE *f, char *line, int size, const char *arg)
+{
+    for (enum help_match match = HELP_EXACT; match <= HELP_MORE_WORDS;
+         ++match) {
+        rewind(f);
+        while (utf8_fgets(line, size, f) != NULL) {
+            if (line[0] == '@' && help_name_matches(line + 1, arg, match))
+                return true;
+        }
     }
     return false;
 }
@@ -662,6 +694,7 @@ static void cmd_help(char *arg)
         use_pager = false;
         arg = skipspace(arg + flag_len);
     }
+    squeeze_spaces(arg);
     strip_end(arg);
     if (*arg == '#') ++arg;
     if (*arg == '&') {
@@ -716,9 +749,7 @@ static void cmd_help(char *arg)
     }
 
     char line[BUFSIZE];
-    /* an exact match comes first: otherwise "in" would find "info" */
-    if (!find_help_entry(f, line, BUFSIZE, arg, true)
-        && !find_help_entry(f, line, BUFSIZE, arg, false)) {
+    if (!find_help_entry(f, line, BUFSIZE, arg)) {
         wrap_printf("#no entry for \"%s\" in the help file", arg);
         fclose(f);
         return;
