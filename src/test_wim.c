@@ -88,8 +88,16 @@ int main(void)
     check("KP point with NumLock off", BYTES(KEY("46;83;0", "0")),
           BYTES(E "[3~"));
     check("gray Page Down", BYTES(KEY("34;81;0", "256")), BYTES(E "[6~"));
-    check("KP Enter", BYTES(KEY("13;28;13", "288")), BYTES("\r"));
-    check("KP+", BYTES(KEY("107;78;43", "32")), BYTES("+"));
+    check("KP Enter", BYTES(KEY("13;28;13", "288")), BYTES(E "OM"));
+    check("Enter", BYTES(KEY("13;28;13", "32")), BYTES("\r"));
+    check("KP*", BYTES(KEY("106;55;42", "32")), BYTES(E "Oj"));
+    check("KP+", BYTES(KEY("107;78;43", "32")), BYTES(E "Ok"));
+    check("KP-", BYTES(KEY("109;74;45", "32")), BYTES(E "Om"));
+    check("KP/", BYTES(KEY("111;53;47", "288")), BYTES(E "Oo"));
+    check("KP+ with NumLock off", BYTES(KEY("107;78;43", "0")),
+          BYTES(E "Ok"));
+    check("the - of the top row", BYTES(KEY("189;12;45", "32")),
+          BYTES("-"));
     check("NumLock", BYTES(KEY("144;69;0", "288")), BYTES(""));
     check("Shift", BYTES(E "[16;42;0;1;16;1_" E "[16;42;0;0;0;1_"),
           BYTES(""));

@@ -15,6 +15,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `#help option <option>`, such as `#help option wrap`, describes each
   option of `#option`, and Tab completes the topics of `#help` one word
   at a time.
+* Keypad Enter, `+`, `-`, `*` and `/` in Windows Terminal send
+  `ESC O M`, `ESC O k`, `ESC O m`, `ESC O j` and `ESC O o`, as in
+  xterm, so that `#bind` tells them from the other keys.
 
 ## Changes from 1.3.2 to 2.0.0
 

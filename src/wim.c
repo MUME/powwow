@@ -21,10 +21,10 @@
  * and a character from the emoji panel come as text.
  *
  * The number pad keys then come apart from the others: with NumLock on
- * they are turned into the keys of the number pad of a vt100 in
- * application keypad mode, ESC O p to ESC O y, as powwow binds them to
- * walk around; with NumLock off, and the other keys, into what xterm
- * sends for them.
+ * the digits and the point, and Enter and the operators always, are
+ * turned into what xterm sends in application keypad mode, ESC O p to
+ * ESC O y for the digits, as powwow binds them to walk around; with
+ * NumLock off, and the other keys, into what xterm sends for them.
  */
 
 #include <stdbool.h>
@@ -41,6 +41,7 @@ enum {
     VK_BACK     = 8,
     VK_TAB      = 9,
     VK_CLEAR    = 12,
+    VK_RETURN   = 13,
     VK_SHIFT    = 16,
     VK_CONTROL  = 17,
     VK_MENU     = 18,           /* Alt */
@@ -61,7 +62,11 @@ enum {
     VK_RWIN     = 92,
     VK_NUMPAD0  = 96,
     VK_NUMPAD9  = 105,
+    VK_MULTIPLY = 106,
+    VK_ADD      = 107,
+    VK_SUBTRACT = 109,
     VK_DECIMAL  = 110,
+    VK_DIVIDE   = 111,
     VK_F1       = 112,
     VK_F2       = 113,
     VK_F3       = 114,
@@ -141,17 +146,32 @@ static bool is_modifier(unsigned vk)
 }
 
 /*
- * the last character of the sequence of a number pad key with NumLock on,
- * ESC O p to ESC O y for 0 to 9 and ESC O n for the point, or '\0' for
- * another key
+ * the last character of the sequence of a number pad key that does not
+ * depend on NumLock or does with it on, ESC O p to ESC O y for 0 to 9,
+ * ESC O n for the point, ESC O j, k, m and o for *, +, - and /, and
+ * ESC O M for Enter, which has ENHANCED_KEY in 'cs', or '\0' for another
+ * key
  */
-static char keypad_final(unsigned vk)
+static char keypad_final(unsigned vk, unsigned cs)
 {
     if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9)
         return "pqrstuvwxy"[vk - VK_NUMPAD0];
-    if (vk == VK_DECIMAL)
+    switch (vk) {
+    case VK_DECIMAL:
         return 'n';
-    return '\0';
+    case VK_MULTIPLY:
+        return 'j';
+    case VK_ADD:
+        return 'k';
+    case VK_SUBTRACT:
+        return 'm';
+    case VK_DIVIDE:
+        return 'o';
+    case VK_RETURN:
+        return (cs & ENHANCED_KEY) ? 'M' : '\0';
+    default:
+        return '\0';
+    }
 }
 
 /* is 'vk' a number pad key with NumLock off? Insert, End and so on, but
@@ -267,7 +287,7 @@ static size_t translate(struct wim_decoder *dec, const struct event *ev,
     if (is_modifier(ev->vk))
         return 0;
 
-    char kp = keypad_final(ev->vk);
+    char kp = keypad_final(ev->vk, ev->cs);
     /* typing a character's number with Alt held, also with NumLock off */
     if ((kp != '\0' || is_keypad_off(ev->vk, ev->cs)) && alt && ev->uc == 0)
         return 0;
