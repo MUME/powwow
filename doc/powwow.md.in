@@ -2812,6 +2812,7 @@ functions by typing `#bind functions`):
 | `M->` | `&end-of-history` | use the line being typed, after the history |
 | `Delete` | `&del-char-right` | delete character under cursor, like `C-d` |
 | `End` | `&end-of-line` | end of line |
+| `Esc Esc Esc` | `&abort` | the same as `C-g` |
 | `Home` | `&begin-of-line` | beginning of line |
 | `LF` | `&enter-line` | execute the typed line, like `Ret`, for the `C-j` key (some terminals send this when you hit return) |
 | `Ret` | `&enter-line` | the most obvious: execute the typed line |
@@ -2822,7 +2823,8 @@ functions by typing `#bind functions`):
 
 M-x means pressing the META or Alt key at the same time as x,
 or pressing and releasing the escape key, then typing x. The former
-way doesn't work on all terminals.
+way doesn't work on all terminals. As the escape key starts the keys of
+`M-x`, it does not cancel on its own: `C-g` or `Esc Esc Esc` does.
 
 `C-x` means pressing the Control key at the same time as x.
 

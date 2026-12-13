@@ -677,6 +677,8 @@ static const default_bind default_binds[] = {
       .since = READLINE_KEYS_SAVEFILEVER },
     { .label = "C-x-8-e-s", .seq = "\030" "8es", .funct = insert_emoji,
       .since = READLINE_KEYS_SAVEFILEVER },
+    { .label = "Esc-Esc-Esc", .seq = "\033\033\033", .funct = abort_edit,
+      .since = ESC_ABORT_SAVEFILEVER },
 };
 
 /*

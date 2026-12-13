@@ -51,7 +51,7 @@
 #include "secret.h"
 
 enum {
-    SAVEFILEVER = 9,            /* current version */
+    SAVEFILEVER = 10,           /* current version */
     UTF8_SAVEFILEVER = 8,       /* version when files became UTF-8 */
 };
 
@@ -1903,8 +1903,7 @@ static void load_missing_stuff(int n)
         message_wrap(WRAP_CONT, "#max text/strings length set to 1048576 "
                      "bytes; use \"#setvar mem\" to change it");
     }
-    if (n < READLINE_KEYS_SAVEFILEVER)
-        tty_add_new_binds(n);
+    tty_add_new_binds(n);
 }
 
 /*

@@ -1376,6 +1376,16 @@ run 'C-g restores the line, and C-r C-r repeats the last search' \
 has 'typed'
 has 'banana!'
 
+run 'Esc Esc Esc restores the line, as C-g does' "$history" \
+    "#print typed${ctrl_r}ban${esc}${esc}${esc}
+"
+has 'typed'
+
+run 'Esc Esc and a key after Esc Esc Esc is the M- key' '' \
+    "#print abc def${esc}${esc}${esc}${esc}${esc}b|
+"
+has 'abc |def'
+
 # a search that a line starts, typed so that it starts after the line
 run '#key C-r searches from an empty line, which C-g leaves empty' \
     "$history" "#key C-r
@@ -1942,7 +1952,7 @@ run 'new default keys are added to an old save-file' "#load $tmp/old
 #bind edit"
 has '#keys renamed: BS to C-h, M-BS to M-C-h, Del to Backspace'
 has '#new default editing keys added: C-g, C-r, C-s, C-u, C-x-8-Ret, C-y, M-y, M-q,'
-has '#    Delete, C-x-8-e-e, C-x-8-e-s'
+has '#    Delete, C-x-8-e-e, C-x-8-e-s, Esc-Esc-Esc'
 has '#bind C-h ^H=&del-char-left'
 has '#bind Delete ^[[3~=&del-char-right'
 has '#C-w now deletes back to the previous space; M-q puts the line in history'
@@ -2081,7 +2091,7 @@ done
 grep -Fxq '#option editor=from-session' "$tmp/live.conf" \
     || fail 'expected the editor in the user-wide settings file at once'
 # as the launcher writes it: a new file in its place
-printf '#savefile-version 9\n#option pager=from-file\n#hilite messages bold\n' \
+printf '#savefile-version 10\n#option pager=from-file\n#hilite messages bold\n' \
     > "$tmp/live.new"
 mv "$tmp/live.new" "$tmp/live.conf"
 touch "$tmp/live-go"
@@ -2102,7 +2112,7 @@ grep -Fxq '#message highlighting is now on (user-wide default)' "$tmp/out" \
 
 # "# " starts a comment, up to the next ;, typed, in a definition file and
 # in a file that #exe reads
-printf '%s\n' '#savefile-version 9' '#reset bind' '# a comment; #alias good=x' \
+printf '%s\n' '#savefile-version 10' '#reset bind' '# a comment; #alias good=x' \
     '#' '  # indented' > "$tmp/comments"
 printf '%s\n' '# a comment, "not run"' '# (@1 = 5)' \
     '# then; #print ("run" + %@1)' > "$tmp/cmds"
@@ -2119,7 +2129,7 @@ has 'typed'
 # #option info in a definition file takes effect at its end, so that the
 # lines after it, such as those of #option that #save splits, do not
 # report what they do
-printf '%s\n' '#savefile-version 9' '#reset bind' '#option +info' \
+printf '%s\n' '#savefile-version 10' '#reset bind' '#option +info' \
     '#alias quiet=x' '#option +reprint' '#option -info' '#option info' \
     > "$tmp/info.pw"
 run '#option info in a definition file takes effect at its end' \
@@ -2130,7 +2140,7 @@ lacks '#option reprint is now on'
 lacks '#option info is now on'
 has '#settings loaded from file'
 joined | grep -q -e ' +info' || fail 'expected #option +info'
-printf '%s\n' '#savefile-version 9' '#reset bind' '#option +info' \
+printf '%s\n' '#savefile-version 10' '#reset bind' '#option +info' \
     '#option -info' > "$tmp/info.pw"
 run '#option -info after +info in a definition file' \
     "#load $tmp/info.pw
@@ -2318,7 +2328,7 @@ fi
 run '#help &<function> shows an editing function and its keys' \
     '#help &abort
 #help &nosuch'
-has '&abort                  stop searching (C-g)'
+has '&abort                  stop searching (C-g, Esc-Esc-Esc)'
 has '#no such editing function: "&nosuch"'
 
 run '#key and #keyedit without an argument show their syntax' '#key
@@ -2329,7 +2339,7 @@ has '#syntax: #keyedit <function>'
 run '#bind functions lists all editing functions' '#bind functions'
 has '#moving:'
 has '#killing and yanking:'
-has '&abort                  stop searching (C-g)'
+has '&abort                  stop searching (C-g, Esc-Esc-Esc)'
 has '&clear-line             clear the input line'
 has '&prev-line              show the previous history line (C-p, Up)'
 has '&del-char-left          delete the character before the cursor (Backspace, C-h)'
@@ -4370,7 +4380,7 @@ EOF
         sleep 0.01
         i=$((i + 1))
     done
-    printf '#savefile-version 9\n#host 127.0.0.1 %s --no-tls\n' \
+    printf '#savefile-version 10\n#host 127.0.0.1 %s --no-tls\n' \
         "$(cat "$tmp/port")" > "$tmp/identify.pw"
     printf '#init ={ #identify ; look}\n' >> "$tmp/identify.pw"
     : > "$tmp/raw"

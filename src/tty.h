@@ -39,6 +39,8 @@ const default_bind *tty_default_bind(const char *label);
 
 /* the save-file version that added the readline-like editing keys */
 enum { READLINE_KEYS_SAVEFILEVER = 9 };
+/* the save-file version that added Esc Esc Esc */
+enum { ESC_ABORT_SAVEFILEVER = 10 };
 void tty_gotoxy(int col, int line);
 void tty_gotoxy_opt(int fromcol, int fromline, int tocol, int toline);
 bool tty_cell_fits(int col, const char *s, size_t n, int w);

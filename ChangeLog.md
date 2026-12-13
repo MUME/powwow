@@ -18,6 +18,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * Keypad Enter, `+`, `-`, `*` and `/` in Windows Terminal send
   `ESC O M`, `ESC O k`, `ESC O m`, `ESC O j` and `ESC O o`, as in
   xterm, so that `#bind` tells them from the other keys.
+* `Esc Esc Esc` cancels as `C-g` does, as in Emacs, while `Esc` alone
+  still starts the keys of `M-x`; older definition files get it too.
 
 ## Changes from 1.3.2 to 2.0.0
 
