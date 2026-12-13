@@ -2,8 +2,8 @@ SUBDIRS=src doc man
 
 pkgdata_DATA = COPYING
 
-EXTRA_DIST = .clang-tidy AGENTS.md ChangeLog.md ChangeLog.old \
-             cygwin/bundle.sh cygwin/installer.sh \
+EXTRA_DIST = .clang-tidy .github/README.md AGENTS.md ChangeLog.md \
+             ChangeLog.old cygwin/bundle.sh cygwin/installer.sh \
              cygwin/launcher.sh icons/make-icon.sh icons/powwow.ico \
              cygwin/powwow.iss \
              cygwin/powwow-cmd \
@@ -42,9 +42,9 @@ lint:
 	cd man && $(MAKE) $(AM_MAKEFLAGS) lint
 	cd doc && $(MAKE) $(AM_MAKEFLAGS) powwow.md
 	@if test -n '$(MARKDOWNLINT)'; then \
-	    echo "$(MARKDOWNLINT) AGENTS.md doc/powwow.md"; \
+	    echo "$(MARKDOWNLINT) .github/README.md AGENTS.md doc/powwow.md"; \
 	    '$(MARKDOWNLINT)' --config $(srcdir)/.markdownlint-cli2.yaml \
-	        $(srcdir)/AGENTS.md doc/powwow.md; \
+	        $(srcdir)/.github/README.md $(srcdir)/AGENTS.md doc/powwow.md; \
 	else \
 	    echo 'no markdownlint-cli2: the Markdown is not checked'; \
 	fi
