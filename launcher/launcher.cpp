@@ -919,15 +919,22 @@ bool Launcher::connectFile(const QString &path)
     QString dir = info.absolutePath();
     QString def = info.absoluteFilePath();
 #if defined(Q_OS_WIN)
-    // the profile of powwow in Windows Terminal, which the installer
-    // writes, runs powwow-start, and that powwow --config
+    // powwow-start of the bundle, which runs powwow --config, in Windows
+    // Terminal with the profile of powwow that the installer writes, for
+    // its icon and scrollback; with the command and title given here, as
+    // Windows Terminal opens its default profile instead where it does
+    // not load the profile, such as where a policy disables it
     QString wt = QStandardPaths::findExecutable("wt");
     if (wt.isEmpty()) {
         wt = qEnvironmentVariable("LOCALAPPDATA")
             + "/Microsoft/WindowsApps/wt.exe";
     }
-    if (!QProcess::startDetached(wt, { "-p", "powwow",
-                                       "--appendCommandLine",
+    QString sh = QCoreApplication::applicationDirPath() + "/../bin/sh.exe";
+    if (!QProcess::startDetached(wt, { "-p", "powwow", "--title", "powwow",
+                                       "--suppressApplicationTitle",
+                                       QDir::toNativeSeparators(
+                                           QDir::cleanPath(sh)),
+                                       "/bin/powwow-start",
                                        QDir::toNativeSeparators(def) },
                                  dir)) {
         return fail(tr("Cannot start Windows Terminal."));

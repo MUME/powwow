@@ -76,9 +76,9 @@ Name: "{autodesktop}\powwow"; Filename: "{#Launcher}"; \
 Name: "{group}\Licenses"; Filename: "{app}\{#Data}\LICENSES.txt"
 
 [Registry]
-; opening a .powwow file runs the launcher with it, which runs the profile
-; of powwow with the file added to its command: powwow with it as the
-; definition file, in its folder, as powwow-start does
+; opening a .powwow file runs the launcher with it, which runs
+; powwow-start with it in the profile of powwow: powwow with it as the
+; definition file, in its folder
 Root: HKA; Subkey: "Software\Classes\.powwow"; ValueType: string; \
     ValueName: ""; ValueData: "powwow.definitions"; \
     Flags: uninsdeletevalue; Tasks: associate
@@ -135,10 +135,9 @@ begin
   Result := '"' + Result + '"';
 end;
 
-{ the profile of powwow for Windows Terminal, which the shortcuts and the
-  .powwow files open (-p powwow): powwow-start, with the icon and title of
-  powwow, and 10000 lines of scrollback instead of the 9001 of Windows
-  Terminal }
+{ the profile of powwow for Windows Terminal, which the launcher opens
+  (-p powwow): powwow-start, with the icon and title of powwow, and 10000
+  lines of scrollback instead of the 9001 of Windows Terminal }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   App: String;

@@ -20,6 +20,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
   xterm, so that `#bind` tells them from the other keys.
 * `Esc Esc Esc` cancels as `C-g` does, as in Emacs, while `Esc` alone
   still starts the keys of `M-x`; older definition files get it too.
+* Windows Terminal, started by the launcher, runs powwow also where it
+  does not load the profile of powwow, such as where a policy disables
+  it, instead of opening Command Prompt.
 
 ## Changes from 1.3.2 to 2.0.0
 
