@@ -116,6 +116,11 @@ jobs:
     needs: version
     if: github.event_name == 'push' || inputs.windows
     runs-on: windows-latest
+    # the mirror that update-licenses.sh tries first: an HTTPS one, as
+    # the one that cygwin-install-action leaves in setup.rc, by plain HTTP,
+    # has failed to connect
+    env:
+      CYGWIN_MIRROR: https://cygwin.mirror.constant.com/
     defaults:
       run:
         shell: >-

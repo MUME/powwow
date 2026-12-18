@@ -53,7 +53,9 @@ mirrors=$({
 
 # download the file $1 of the mirrors to the file $2: through $2.part, so
 # that a failed download leaves no file, retrying and resuming after
-# errors, and from the next mirror if one fails; on Cygwin, by its
+# errors, and from the next mirror if one fails; a mirror that cannot be
+# reached (curl cannot resolve it, connect to it or make a TLS connection
+# with it) is skipped by the downloads after it too; on Cygwin, by its
 # Windows path, which the curl of Windows, found in PATH if Cygwin has
 # none, understands too
 fetch() {
@@ -62,13 +64,22 @@ fetch() {
         part=$(cygpath -w "$part")
     fi
     for m in $mirrors; do
-        if curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 \
-                --connect-timeout 30 -C - -o "$part" "$m$1"; then
+        status=0
+        curl -fsSL --retry 2 --retry-all-errors --retry-delay 3 \
+             --connect-timeout 20 -C - -o "$part" "$m$1" || status=$?
+        if [ "$status" = 0 ]; then
             mv "$2.part" "$2"
             return 0
         fi
         echo "$0: cannot download $1 from $m" >&2
         rm -f "$2.part"
+        case $status in
+            6|7|28|35)
+                mirrors=$(for n in $mirrors; do
+                              [ "$n" = "$m" ] || echo "$n"
+                          done)
+                ;;
+        esac
     done
     return 1
 }
