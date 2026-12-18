@@ -3,7 +3,7 @@
 The user-visible changes in each release; those up to 1.3.2 are in
 `ChangeLog.old`.
 
-## Changes from 2.0.0 to 2.0.1 (unreleased)
+## Changes from 2.0.0 to 2.0.1
 
 * On macOS, `powwow.app` opens the `.powwow` files, as the launcher does
   on Windows: powwow with the file in a terminal.
