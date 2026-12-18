@@ -31,7 +31,7 @@ static bool utf8_locale()
 }
 
 #ifndef Q_OS_WIN
-static void ignore_hangup(int)
+static void ignore_hangup([[maybe_unused]] int signum)
 {
 }
 #endif
