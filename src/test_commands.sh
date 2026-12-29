@@ -3295,7 +3295,7 @@ if command -v openssl > /dev/null 2>&1 \
     kill $server 2>/dev/null
     wait $server 2>/dev/null
     if grep -q "#connecting to 127.0.0.1:.* (TLS)" "$tmp/out"; then
-        all='#read all 20007 chars'
+        all='#read all 20007 bytes'
         m="$all.*mud-prompt>.*$all.*mud-prompt>.*$all.*second-prompt>"
         m="$m.*next-prompt>"
         tr -d '\n' < "$tmp/out" \
@@ -3748,7 +3748,7 @@ run --until 'next-prompt>' 'MCCP2: an MPI message longer than a read' \
 #connect main --no-tls 127.0.0.1 $(cat "$tmp/port")
 #request editor"
 wait $server 2>/dev/null
-has_text '#read all 20007 chars'
+has_text '#read all 20007 bytes'
 has_text 'next-prompt>'
 
 mccp_mud plain raw "$will" wait "$do_compress" start - text 'one\r\n' \
@@ -5205,7 +5205,7 @@ until [ -e "$tmp/done" ] || [ $i -ge 500 ]; do
     i=$((i + 1))
 done
 grep -q '^#editor: *9991$' "$tmp/out" || fail 'missing line: #editor: 9991'
-w='#warning: text to edit longer than the 65536 chars of #setvar editmem,'
+w='#warning: text to edit longer than the 65536 bytes of #setvar editmem,'
 has "$w not edited"
 grep -q '^#editor: *65528$' "$tmp/out" \
     && fail 'unexpected line: #editor: 65528'
@@ -5227,7 +5227,7 @@ run --until '#connection on "n" closed' \
 #option pager=-
 #spawn n sh $tmp/server
 ##n #request editor"
-has '#warning: text to view cut short to the 65536 chars of #setvar editmem'
+has '#warning: text to view cut short to the 65536 bytes of #setvar editmem'
 has 'line 6552'
 lacks 'line 6553'
 has 'after'

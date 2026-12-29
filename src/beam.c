@@ -165,7 +165,7 @@ int process_message(connsess *conn, char *buf, int len)
         mpi_text_add(&t, *from++);
     int used = from - buf;
 
-    bool progress = false;      /* "got N chars out of M" shown */
+    bool progress = false;      /* "got N bytes out of M" shown */
     while (t.total < msglen) {
         /*
          * read() might block here, but it shouldn't be long; a TLS record
@@ -197,24 +197,24 @@ int process_message(connsess *conn, char *buf, int len)
         }
         for (int n = 0; n < l; ++n)
             mpi_text_add(&t, chunk[n]);
-        tty_printf("\r%s#got %d chars out of %d%s", msgattrbeg, t.total,
+        tty_printf("\r%s#got %d bytes out of %d%s", msgattrbeg, t.total,
                    msglen, msgattrend);
         tty_flush();
         progress = true;
     }
     /* as a message, over the progress */
     tty_printf("\r%s", tty_clreoln);
-    tty_message("#read all %d chars\n", msglen);
+    tty_message("#read all %d bytes\n", msglen);
 
     char *text = t.text;
     if (t.kept < msglen) {
         if (*buf == 'V') {
-            wrap_printf("#warning: text to view cut short to the %d chars"
+            wrap_printf("#warning: text to view cut short to the %d bytes"
                         " of #setvar editmem", t.kept);
             msglen = t.kept;
         } else if (*buf == 'E') {
             /* an edited text cut short would replace all of it */
-            wrap_printf("#warning: text to edit longer than the %d chars"
+            wrap_printf("#warning: text to edit longer than the %d bytes"
                         " of #setvar editmem, not edited", t.kept);
             if (t.kept > 1 && text[0] == 'M'
                 && isdigit((unsigned char)text[1]))
