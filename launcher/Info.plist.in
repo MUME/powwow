@@ -41,7 +41,8 @@
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
 
-    <!-- the definition files, text that ends with .powwow -->
+    <!-- the definition files, which end with .powwow: data rather than text,
+         as Finder shows a preview of a text instead of the icon -->
     <key>UTExportedTypeDeclarations</key>
     <array>
         <dict>
@@ -51,7 +52,7 @@
             <string>powwow definitions</string>
             <key>UTTypeConformsTo</key>
             <array>
-                <string>public.plain-text</string>
+                <string>public.data</string>
             </array>
             <key>UTTypeIconFile</key>
             <string>${MACOSX_BUNDLE_ICON_FILE}</string>
